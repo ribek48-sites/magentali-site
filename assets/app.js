@@ -54,7 +54,9 @@
     tab.addEventListener('click', () => {
       const target = tab.getAttribute('data-filter');
       filterTabs.forEach((t) => {
-        t.setAttribute('aria-selected', t === tab ? 'true' : 'false');
+        const active = t === tab ? 'true' : 'false';
+        t.setAttribute('aria-selected', active);
+        t.setAttribute('aria-pressed', active);
       });
       workCards.forEach((card) => {
         const tags = (card.getAttribute('data-tags') || '').split(',');
