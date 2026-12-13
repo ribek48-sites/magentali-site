@@ -1,0 +1,2405 @@
+/* ==========================================================================
+   Закрытая примерочная 5 цельных стеклянных стилей для Насти | Magentali
+   (/steklo-dlya-nasti/)
+   0 внешних CDN, самохостинг шрифтов Comfortaa + Nunito,
+   WCAG 2 AA+ во всех 5 темах, честный fallback prefers-reduced-transparency.
+   Примечание (taste-skill): веб-аппроксимация Apple Liquid Glass / Figma Glass
+   на чистом CSS + SVG-текстурах (без официального пакета Apple).
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-weight: 200 1000;
+  font-display: swap;
+  src: url('./fonts/nunito-cyrillic-wght-normal.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-weight: 200 1000;
+  font-display: swap;
+  src: url('./fonts/nunito-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Comfortaa';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('./fonts/comfortaa-cyrillic-wght-normal.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Comfortaa';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('./fonts/comfortaa-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --milk: #FAF5EC;
+  --cream: #FAE9D7;
+  --rose: #F7A0B8;
+  --blush: #FBB6C4;
+  --ink: #24171D;
+  --ink-soft: #543D48;
+  --ink-muted: #69505C;
+  --accent-ink: #8C234B;
+  --ink-light: #FAF5EC;
+  --ink-light-soft: #F3E6EC;
+  --ready: #1F6B37;
+
+  --r-panel: 28px;
+  --r-card: 22px;
+  --r-control: 16px;
+  --r-pill: 999px;
+
+  --font-sans: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Comfortaa', 'Nunito', sans-serif;
+
+  --shift: 0px;
+  --slider-pct: 50%;
+  --light-x: 24%;
+  --light-y: 12%;
+
+  /* Тактильное морозное зерно инея (варианты 01 и 04) */
+  --tex-frost: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23f)' opacity='0.18'/%3E%3C/svg%3E");
+
+  /* Рельефная 3D-шагрень кристального стекла (вдохновлено розовым фоном палитры мудборда) */
+  --tex-crystal: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.065' numOctaves='4' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' lighting-color='%23ffffff' surfaceScale='3.2' result='lit'%3E%3CfeDistantLight azimuth='48' elevation='54'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23c)' opacity='0.28'/%3E%3C/svg%3E");
+}
+
+html {
+  background: var(--milk);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  line-height: 1.55;
+  scroll-behavior: smooth;
+  scrollbar-gutter: stable;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  overflow-x: clip;
+  background:
+    radial-gradient(ellipse 68% 44% at 8% 0%, rgba(247, 160, 184, 0.24), transparent 62%),
+    radial-gradient(ellipse 60% 42% at 92% 6%, rgba(250, 233, 215, 0.72), transparent 64%),
+    var(--milk);
+  color: var(--ink);
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 200;
+  padding: 12px 18px;
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  color: var(--milk);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  left: 16px;
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--accent-ink);
+  outline-offset: 2px;
+}
+
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-inline: 16px;
+}
+
+@media (min-width: 768px) {
+  .container {
+    padding-inline: 24px;
+  }
+}
+
+/* ==========================================================================
+   ВЕРХНЯЯ ПАНЕЛЬ ПРИМЕРОЧНОЙ
+   ========================================================================== */
+.lab-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: rgba(250, 245, 236, 0.86);
+  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  border-bottom: 1px solid rgba(36, 23, 29, 0.08);
+}
+
+.lab-topbar__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding-block: 8px;
+}
+
+.lab-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--ink);
+  min-height: 44px;
+}
+
+.lab-brand__mark {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: var(--rose);
+  color: var(--ink);
+  flex-shrink: 0;
+}
+
+.lab-brand__name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.lab-brand__tag {
+  display: none;
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  background: rgba(247, 160, 184, 0.24);
+  color: var(--accent-ink);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+@media (min-width: 860px) {
+  .lab-brand__tag {
+    display: inline-flex;
+  }
+}
+
+.lab-nav {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 3px;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  justify-content: space-between;
+}
+
+@media (min-width: 640px) {
+  .lab-nav {
+    width: auto;
+    overflow-x: visible;
+    gap: 6px;
+    justify-content: flex-end;
+  }
+}
+
+.lab-nav__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 7px;
+  border-radius: var(--r-pill);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+@media (min-width: 400px) {
+  .lab-nav__link {
+    gap: 5px;
+    padding: 0 10px;
+    font-size: 0.8125rem;
+  }
+}
+
+@media (min-width: 640px) {
+  .lab-nav__link {
+    gap: 6px;
+    padding: 0 14px;
+    font-size: 0.875rem;
+  }
+}
+
+.lab-nav__link:hover {
+  background: rgba(247, 160, 184, 0.24);
+}
+
+.lab-nav__link--accent {
+  background: var(--ink);
+  color: var(--milk);
+}
+
+.lab-nav__link--accent:hover {
+  background: #3B242E;
+}
+
+.lab-nav__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: var(--r-pill);
+  background: var(--rose);
+  color: var(--ink);
+  font-size: 0.72rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 640px) {
+  .lab-nav__count {
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    font-size: 0.78rem;
+  }
+}
+
+/* ==========================================================================
+   ВСТУПЛЕНИЕ И СЕКЦИИ
+   ========================================================================== */
+.lab-intro {
+  padding: 28px 0 24px;
+}
+
+@media (min-width: 768px) {
+  .lab-intro {
+    padding: 40px 0 28px;
+  }
+}
+
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 252, 248, 0.88);
+  border: 1px solid rgba(247, 160, 184, 0.56);
+  color: var(--accent-ink);
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+.lab-h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 4.2vw, 2.65rem);
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+  max-width: 22ch;
+}
+
+.lab-lead {
+  margin: 14px 0 0;
+  max-width: 66ch;
+  font-size: 1rem;
+  color: var(--ink-soft);
+}
+
+.flex-note {
+  margin-top: 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: var(--r-card);
+  background: rgba(255, 253, 249, 0.84);
+  border: 1px solid rgba(36, 23, 29, 0.10);
+  max-width: 76ch;
+}
+
+.flex-note__ico {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: rgba(247, 160, 184, 0.24);
+  color: var(--accent-ink);
+  flex-shrink: 0;
+}
+
+.flex-note p {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+}
+
+.flex-note strong {
+  color: var(--ink);
+}
+
+.lab-section {
+  padding: 28px 0 44px;
+  scroll-margin-top: 124px;
+}
+
+.lab-main,
+.site-stage,
+.mock-block {
+  scroll-margin-top: 124px;
+}
+
+@media (min-width: 640px) {
+  .lab-section,
+  .lab-main,
+  .site-stage,
+  .mock-block {
+    scroll-margin-top: 76px;
+  }
+}
+
+.lab-section--tinted {
+  background: linear-gradient(180deg, rgba(250, 233, 215, 0.42) 0%, rgba(250, 245, 236, 0.9) 100%);
+  border-block: 1px solid rgba(36, 23, 29, 0.06);
+}
+
+.section-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+
+.section-num {
+  width: fit-content;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--accent-ink);
+}
+
+.section-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.32rem, 3vw, 1.9rem);
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+}
+
+.section-sub {
+  margin: 2px 0 0;
+  max-width: 66ch;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+/* ==========================================================================
+   ПЕРЕКЛЮЧАТЕЛЬ 5 СТИЛЕЙ + КАРТОЧКА ОПИСАНИЯ
+   ========================================================================== */
+.style-dock {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+@media (max-width: 699px) {
+  .style-dock .style-tab:last-child {
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+}
+
+@media (min-width: 700px) {
+  .style-dock {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.style-tab {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 10px 12px;
+  border-radius: var(--r-control);
+  border: 1.5px solid rgba(36, 23, 29, 0.12);
+  background: #FFFDF9;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.style-tab:hover {
+  border-color: rgba(140, 35, 75, 0.42);
+  background: #FFF5F8;
+  transform: translateY(-1px);
+}
+
+.style-tab[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--milk);
+  box-shadow: 0 12px 24px -10px rgba(36, 23, 29, 0.36);
+}
+
+.style-tab__swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  flex-shrink: 0;
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 2px 6px rgba(36, 23, 29, 0.16);
+}
+
+.style-tab__swatch--frosted-window {
+  background: linear-gradient(135deg, #FFFDF9 0%, #F9DCE6 100%);
+}
+.style-tab__swatch--liquid-lens {
+  background: linear-gradient(135deg, #FFFFFF 0%, #D9F1FF 48%, #F8B5CB 100%);
+}
+.style-tab__swatch--fluted-studio {
+  background: repeating-linear-gradient(90deg, #FFFDF9 0 4px, #E9CFD8 4px 7px, #FFFDF9 7px 10px);
+}
+.style-tab__swatch--smoked-velvet {
+  background: linear-gradient(135deg, #4B2A39 0%, #24171D 68%, #F7A0B8 100%);
+}
+.style-tab__swatch--pink-crystal {
+  background: linear-gradient(135deg, #F7A0B8 0%, #FDE5EC 52%, #FAE9D7 100%);
+}
+
+.style-tab__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.style-tab__num {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  opacity: 0.72;
+  line-height: 1.1;
+}
+
+.style-tab__name {
+  font-size: 0.875rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.style-brief {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  padding: 20px;
+  border-radius: var(--r-panel);
+  background: rgba(255, 253, 249, 0.9);
+  border: 1px solid rgba(36, 23, 29, 0.10);
+  margin-bottom: 22px;
+}
+
+@media (min-width: 900px) {
+  .style-brief {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding: 22px 24px;
+  }
+}
+
+.style-brief__kicker {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--accent-ink);
+}
+
+.style-brief__title {
+  margin: 4px 0 6px;
+  font-family: var(--font-display);
+  font-size: 1.24rem;
+  line-height: 1.24;
+}
+
+.style-brief__desc {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.94rem;
+  max-width: 68ch;
+}
+
+.brief-facts {
+  margin: 14px 0 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px 18px;
+}
+
+@media (min-width: 640px) {
+  .brief-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.brief-facts__item dt {
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--ink-muted);
+}
+
+.brief-facts__item dd {
+  margin: 2px 0 0;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.style-brief__side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 240px;
+}
+
+/* Общие кнопки примерочной */
+.pick-pill,
+.btn-soft,
+.btn-primary-lab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+}
+
+.pick-pill {
+  border: 1.5px solid rgba(140, 35, 75, 0.28);
+  background: #FFF6F9;
+  color: var(--accent-ink);
+}
+
+.pick-pill:hover {
+  background: #FDE5EE;
+  border-color: rgba(140, 35, 75, 0.52);
+}
+
+.pick-pill--lg {
+  min-height: 48px;
+  padding: 0 20px;
+}
+
+.pick-pill__ico--done {
+  display: none;
+}
+
+.pick-pill[aria-pressed="true"] {
+  background: var(--ready);
+  border-color: var(--ready);
+  color: #FFFFFF;
+}
+
+.pick-pill[aria-pressed="true"] .pick-pill__ico--add {
+  display: none;
+}
+
+.pick-pill[aria-pressed="true"] .pick-pill__ico--done {
+  display: inline-flex;
+}
+
+.btn-soft {
+  border: 1.5px solid rgba(36, 23, 29, 0.14);
+  background: #FFFDF9;
+  color: var(--ink);
+}
+
+.btn-soft:hover {
+  background: #F9E6EC;
+  border-color: rgba(140, 35, 75, 0.34);
+}
+
+.btn-soft--wide {
+  width: 100%;
+}
+
+.btn-primary-lab {
+  border: 1.5px solid var(--ink);
+  background: var(--ink);
+  color: var(--milk);
+}
+
+.btn-primary-lab:hover {
+  background: #3B242E;
+}
+
+/* ==========================================================================
+   ОКНО ЖИВОГО МИНИ-САЙТА MAGENTALI (.site-stage)
+   Перестраивается целиком под выбранный data-glass-style!
+   ========================================================================== */
+.site-stage {
+  position: relative;
+  border-radius: 32px;
+  overflow: hidden;
+  border: 1.5px solid rgba(36, 23, 29, 0.12);
+  box-shadow: 0 28px 64px -26px rgba(36, 23, 29, 0.24);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  background: var(--milk);
+  isolation: isolate;
+}
+
+@media (min-width: 768px) {
+  .site-stage {
+    padding: 24px;
+    gap: 26px;
+  }
+}
+
+.site-stage__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Внутренняя навигация макета */
+.mock-nav-wrap {
+  position: relative;
+  z-index: 6;
+}
+
+.mock-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 10px 14px;
+  border-radius: 22px;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.mock-nav__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.94rem;
+}
+
+.mock-nav__spark {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 9px;
+  background: var(--rose);
+  color: var(--ink);
+}
+
+.mock-nav__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mock-pill {
+  min-height: 44px;
+  padding: 0 13px;
+  border-radius: var(--r-pill);
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.mock-pill:hover {
+  background: rgba(247, 160, 184, 0.24);
+}
+
+.mock-pill--active {
+  background: rgba(247, 160, 184, 0.34);
+  border-color: rgba(255, 255, 255, 0.65);
+}
+
+.mock-nav__cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+/* Общая структура 3 блоков живого макета */
+.mock-block {
+  position: relative;
+  border-radius: 26px;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* B. Первый экран «О себе» */
+.mock-hero {
+  padding: 18px;
+}
+
+@media (min-width: 768px) {
+  .mock-hero {
+    padding: 28px;
+  }
+}
+
+.mock-hero__scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.mock-hero__scene img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.mock-hero__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .mock-hero__grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 24px;
+  }
+}
+
+.mock-glass {
+  position: relative;
+  border-radius: 24px;
+  padding: 16px;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+@media (min-width: 480px) {
+  .mock-glass {
+    padding: 20px;
+  }
+}
+
+@media (min-width: 768px) {
+  .mock-glass {
+    padding: 24px;
+  }
+}
+
+.mock-glass--tight {
+  padding: 12px 14px;
+  border-radius: 16px;
+}
+
+.mock-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: var(--r-pill);
+  font-size: 0.78rem;
+  font-weight: 800;
+  margin-bottom: 12px;
+}
+
+.mock-h {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.28rem, 2.8vw, 1.85rem);
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+}
+
+.mock-h2 {
+  margin: 6px 0 10px;
+  font-family: var(--font-display);
+  font-size: clamp(1.12rem, 2.2vw, 1.4rem);
+  line-height: 1.26;
+}
+
+.mock-h3 {
+  margin: 4px 0 8px;
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  line-height: 1.25;
+}
+
+.mock-eyebrow {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+.mock-p {
+  margin: 10px 0 0;
+  font-size: 0.93rem;
+  line-height: 1.56;
+  font-weight: 600;
+}
+
+.mock-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.mock-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--r-pill);
+  font-size: 0.875rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.mock-btn--block {
+  width: 100%;
+  margin-top: 16px;
+}
+
+.mock-btn--sm {
+  min-height: 38px;
+  padding: 0 14px;
+  font-size: 0.82rem;
+}
+
+.mock-meta {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.mock-meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* Портрет Насти в «чистом окне» */
+.mock-portrait-frame {
+  margin: 0;
+  position: relative;
+  border-radius: 26px;
+  padding: 12px;
+}
+
+.mock-portrait-window {
+  border-radius: 18px;
+  overflow: hidden;
+  aspect-ratio: 4 / 4.25;
+  background: #24171D;
+}
+
+.mock-portrait-window img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 14%;
+}
+
+.mock-portrait-cap {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+@media (min-width: 768px) {
+  .mock-portrait-cap {
+    left: 22px;
+    right: 22px;
+    bottom: 22px;
+  }
+}
+
+.mock-portrait-cap strong {
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+}
+
+.mock-portrait-cap span {
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+/* C. Большой текст (Уход + Курс) */
+.mock-longread {
+  padding: 18px;
+}
+
+@media (min-width: 768px) {
+  .mock-longread {
+    padding: 28px;
+  }
+}
+
+.mock-longread__scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+
+.mock-scene-sketch {
+  position: absolute;
+  width: 280px;
+  opacity: 0.88;
+  border-radius: 20px;
+  box-shadow: 0 14px 32px rgba(36, 23, 29, 0.14);
+}
+
+.mock-scene-sketch--left {
+  top: -18px;
+  left: -24px;
+  transform: rotate(-7deg);
+}
+
+.mock-scene-sketch--right {
+  bottom: -24px;
+  right: -18px;
+  transform: rotate(6deg);
+}
+
+.mock-longread__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 900px) {
+  .mock-longread__grid {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+    gap: 20px;
+  }
+}
+
+.mock-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.mock-tags > span {
+  padding: 5px 12px;
+  border-radius: var(--r-pill);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.mock-course__price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-top: 8px;
+}
+
+.mock-course__price strong {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.mock-course__price span {
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+/* D. Студия и свободный эскиз */
+.mock-studio {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+@media (min-width: 860px) {
+  .mock-studio {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
+  }
+}
+
+.mock-studio__photo-card {
+  position: relative;
+  min-height: 360px;
+  border-radius: 26px;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  padding: 18px;
+}
+
+.mock-studio__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+}
+
+.mock-studio__overlay {
+  width: 100%;
+  z-index: 2;
+}
+
+.mock-sketch-card {
+  position: relative;
+  border-radius: 26px;
+  overflow: hidden;
+  background: var(--milk);
+  border: 1px solid rgba(36, 23, 29, 0.08);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 360px;
+  padding: 16px;
+}
+
+.mock-sketch-card__art {
+  position: absolute;
+  inset: 0;
+}
+
+.mock-sketch-card__art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.mock-sketch-card__info {
+  z-index: 2;
+}
+
+.mock-sketch-card__foot {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 10px;
+}
+
+.mock-sketch-card__foot strong {
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+}
+
+/* ==========================================================================
+   5 ЦЕЛЬНЫХ ТЕМ СТЕКЛА ДЛЯ ЖИВОГО МАКЕТА (.site-stage[data-glass-look=...])
+   ========================================================================== */
+
+/* --- 01. ИНЕЕВОЕ СТЕКЛО И ЧИСТОЕ ОКНО (frosted-window) --- */
+.site-stage[data-glass-look="frosted-window"] {
+  background:
+    radial-gradient(circle at 12% 10%, rgba(247, 160, 184, 0.28), transparent 42%),
+    radial-gradient(circle at 86% 48%, rgba(250, 233, 215, 0.72), transparent 48%),
+    var(--milk);
+  color: var(--ink);
+}
+
+.site-stage[data-glass-look="frosted-window"] .mock-longread {
+  background:
+    repeating-linear-gradient(-32deg, rgba(247, 160, 184, 0.22) 0 22px, rgba(250, 245, 236, 0.75) 22px 46px),
+    var(--cream);
+}
+
+.site-stage[data-glass-look="frosted-window"] .mock-nav,
+.site-stage[data-glass-look="frosted-window"] .mock-glass {
+  background-image:
+    var(--tex-frost),
+    linear-gradient(145deg, rgba(255, 252, 249, 0.76) 0%, rgba(255, 244, 248, 0.64) 55%, rgba(255, 251, 247, 0.78) 100%);
+  backdrop-filter: blur(24px) saturate(168%) brightness(1.04);
+  -webkit-backdrop-filter: blur(24px) saturate(168%) brightness(1.04);
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.98),
+    inset 0 0 26px rgba(255, 255, 255, 0.34),
+    0 20px 44px -14px rgba(36, 23, 29, 0.22);
+  color: var(--ink);
+}
+
+.site-stage[data-glass-look="frosted-window"] .mock-portrait-frame {
+  background-image:
+    var(--tex-frost),
+    linear-gradient(145deg, rgba(255, 252, 249, 0.62) 0%, rgba(255, 241, 246, 0.42) 100%);
+  backdrop-filter: blur(24px) saturate(168%);
+  -webkit-backdrop-filter: blur(24px) saturate(168%);
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.96), 0 20px 40px -14px rgba(36, 23, 29, 0.24);
+}
+
+.site-stage[data-glass-look="frosted-window"] .mock-badge,
+.site-stage[data-glass-look="frosted-window"] .mock-tags > span {
+  background: rgba(255, 253, 250, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  color: var(--accent-ink);
+}
+
+.site-stage[data-glass-look="frosted-window"] .mock-eyebrow {
+  color: var(--accent-ink);
+}
+
+.site-stage[data-glass-look="frosted-window"] .mock-p,
+.site-stage[data-glass-look="frosted-window"] .mock-meta {
+  color: #3E2A33;
+}
+
+.site-stage[data-glass-look="frosted-window"] .mock-nav__cta,
+.site-stage[data-glass-look="frosted-window"] .mock-btn--primary {
+  background: var(--ink);
+  color: var(--milk);
+}
+
+.site-stage[data-glass-look="frosted-window"] .mock-btn--ghost {
+  background: rgba(255, 253, 250, 0.76);
+  border: 1px solid rgba(36, 23, 29, 0.16);
+  color: var(--ink);
+}
+
+/* --- 02. ХРУСТАЛЬНАЯ ЛИНЗА (liquid-lens, веб-аппроксимация Liquid Glass) --- */
+.site-stage[data-glass-look="liquid-lens"] {
+  background:
+    radial-gradient(ellipse 72% 42% at 14% 12%, rgba(247, 160, 184, 0.34), transparent 58%),
+    radial-gradient(ellipse 56% 36% at 86% 24%, rgba(198, 228, 255, 0.36), transparent 54%),
+    radial-gradient(ellipse 64% 40% at 52% 84%, rgba(250, 233, 215, 0.76), transparent 60%),
+    var(--milk);
+  color: var(--ink);
+}
+
+.site-stage[data-glass-look="liquid-lens"] .mock-longread {
+  background:
+    radial-gradient(circle at 14% 18%, rgba(242, 108, 152, 0.52), transparent 44%),
+    radial-gradient(circle at 86% 74%, rgba(122, 198, 255, 0.48), transparent 46%),
+    repeating-linear-gradient(125deg, rgba(247, 138, 174, 0.28) 0 22px, rgba(255, 252, 248, 0.68) 22px 44px),
+    #F8DDE7;
+}
+
+.site-stage[data-glass-look="liquid-lens"] .mock-nav,
+.site-stage[data-glass-look="liquid-lens"] .mock-glass {
+  background:
+    radial-gradient(ellipse 96% 92% at 50% 50%, rgba(255, 253, 251, 0.84) 0%, rgba(255, 250, 248, 0.72) 72%, rgba(255, 255, 255, 0.44) 100%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.14) 44%, rgba(164, 218, 255, 0.22) 74%, rgba(255, 214, 232, 0.34) 100%);
+  backdrop-filter: blur(8px) saturate(225%) contrast(1.08) brightness(1.06);
+  -webkit-backdrop-filter: blur(8px) saturate(225%) contrast(1.08) brightness(1.06);
+  border: 1.5px solid rgba(255, 255, 255, 0.94);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.98),
+    inset 3px 0 5px rgba(255, 255, 255, 0.84),
+    inset 0 -4px 9px rgba(247, 120, 168, 0.44),
+    inset -3px 0 8px rgba(130, 206, 255, 0.54),
+    0 24px 50px -16px rgba(24, 12, 18, 0.34);
+  color: var(--ink);
+}
+
+.site-stage[data-glass-look="liquid-lens"] .mock-glass::before,
+.site-stage[data-glass-look="liquid-lens"] .mock-nav::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle 240px at var(--light-x) var(--light-y), rgba(255, 255, 255, 0.72), transparent 66%),
+    linear-gradient(
+      118deg,
+      rgba(255, 255, 255, 0.72) 0%,
+      rgba(255, 255, 255, 0.24) 15%,
+      transparent 30%,
+      transparent 64%,
+      rgba(255, 255, 255, 0.34) 76%,
+      transparent 88%
+    );
+}
+
+.site-stage[data-glass-look="liquid-lens"] .mock-glass::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 19px;
+  border: 1px solid rgba(255, 255, 255, 0.66);
+  pointer-events: none;
+}
+
+.site-stage[data-glass-look="liquid-lens"] .mock-glass--tight::after {
+  inset: 3px;
+  border-radius: 13px;
+}
+
+.site-stage[data-glass-look="liquid-lens"] .mock-portrait-frame {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.10) 55%, rgba(255, 232, 242, 0.30) 100%);
+  backdrop-filter: blur(8px) saturate(210%);
+  -webkit-backdrop-filter: blur(8px) saturate(210%);
+  border: 1.5px solid rgba(255, 255, 255, 0.90);
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.96),
+    inset -2px -2px 6px rgba(154, 214, 255, 0.42),
+    0 22px 46px -16px rgba(24, 12, 18, 0.32);
+}
+
+.site-stage[data-glass-look="liquid-lens"] .mock-badge,
+.site-stage[data-glass-look="liquid-lens"] .mock-tags > span {
+  background: rgba(255, 255, 255, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.96);
+  color: var(--accent-ink);
+}
+
+.site-stage[data-glass-look="liquid-lens"] .mock-eyebrow {
+  color: var(--accent-ink);
+}
+
+.site-stage[data-glass-look="liquid-lens"] .mock-p,
+.site-stage[data-glass-look="liquid-lens"] .mock-meta {
+  color: var(--ink);
+}
+
+.site-stage[data-glass-look="liquid-lens"] .mock-nav__cta,
+.site-stage[data-glass-look="liquid-lens"] .mock-btn--primary {
+  background: var(--ink);
+  color: var(--milk);
+  box-shadow: 0 8px 18px rgba(36, 23, 29, 0.24);
+}
+
+.site-stage[data-glass-look="liquid-lens"] .mock-btn--ghost {
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.94);
+  color: var(--ink);
+}
+
+/* --- 03. РИФЛЁНОЕ СТЕКЛО В РИТМЕ РЕЕК СТУДИИ (fluted-studio) --- */
+.site-stage[data-glass-look="fluted-studio"] {
+  background:
+    linear-gradient(180deg, #FAF3EA 0%, #F8E8EE 52%, #FAF5EC 100%);
+  color: var(--ink);
+}
+
+.site-stage[data-glass-look="fluted-studio"] .mock-longread {
+  background:
+    repeating-linear-gradient(135deg, rgba(247, 160, 184, 0.26) 0 28px, rgba(255, 251, 246, 0.8) 28px 56px),
+    var(--cream);
+}
+
+.site-stage[data-glass-look="fluted-studio"] .mock-nav,
+.site-stage[data-glass-look="fluted-studio"] .mock-glass {
+  background:
+    radial-gradient(ellipse 88% 82% at 50% 52%, rgba(255, 253, 249, 0.78) 0%, rgba(255, 248, 251, 0.56) 72%, rgba(255, 244, 248, 0.34) 100%);
+  backdrop-filter: blur(11px) saturate(190%) contrast(1.06);
+  -webkit-backdrop-filter: blur(11px) saturate(190%) contrast(1.06);
+  border: 1.5px solid rgba(255, 255, 255, 0.90);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -2px 5px rgba(140, 35, 75, 0.18),
+    0 22px 44px -16px rgba(36, 23, 29, 0.26);
+  color: var(--ink);
+}
+
+.site-stage[data-glass-look="fluted-studio"] .mock-nav::before,
+.site-stage[data-glass-look="fluted-studio"] .mock-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.62) 0px,
+    rgba(255, 255, 255, 0.14) 4px,
+    rgba(36, 23, 29, 0.09) 11px,
+    rgba(255, 255, 255, 0.48) 15px,
+    rgba(255, 255, 255, 0.06) 19px
+  );
+}
+
+.site-stage[data-glass-look="fluted-studio"] .mock-portrait-frame {
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.52) 0px,
+      rgba(255, 255, 255, 0.12) 4px,
+      rgba(36, 23, 29, 0.12) 11px,
+      rgba(255, 255, 255, 0.42) 15px,
+      rgba(255, 255, 255, 0.08) 19px
+    ),
+    linear-gradient(145deg, rgba(255, 252, 249, 0.46), rgba(250, 233, 215, 0.34));
+  backdrop-filter: blur(11px) saturate(180%);
+  -webkit-backdrop-filter: blur(11px) saturate(180%);
+  border: 1.5px solid rgba(255, 255, 255, 0.90);
+}
+
+.site-stage[data-glass-look="fluted-studio"] .mock-badge,
+.site-stage[data-glass-look="fluted-studio"] .mock-tags > span {
+  background: rgba(255, 253, 250, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  color: var(--accent-ink);
+}
+
+.site-stage[data-glass-look="fluted-studio"] .mock-eyebrow {
+  color: var(--accent-ink);
+}
+
+.site-stage[data-glass-look="fluted-studio"] .mock-p,
+.site-stage[data-glass-look="fluted-studio"] .mock-meta {
+  color: var(--ink);
+}
+
+.site-stage[data-glass-look="fluted-studio"] .mock-nav__cta,
+.site-stage[data-glass-look="fluted-studio"] .mock-btn--primary {
+  background: var(--ink);
+  color: var(--milk);
+}
+
+.site-stage[data-glass-look="fluted-studio"] .mock-btn--ghost {
+  background: rgba(255, 253, 250, 0.84);
+  border: 1px solid rgba(36, 23, 29, 0.18);
+  color: var(--ink);
+}
+
+/* --- 04. ДЫМЧАТЫЙ БАРХАТ И РОЗОВЫЙ АКЦЕНТ (smoked-velvet) --- */
+.site-stage[data-glass-look="smoked-velvet"] {
+  background:
+    radial-gradient(ellipse 70% 42% at 18% 6%, rgba(247, 160, 184, 0.22), transparent 58%),
+    radial-gradient(ellipse 64% 46% at 88% 72%, rgba(140, 35, 75, 0.24), transparent 58%),
+    #201319;
+  border-color: rgba(247, 160, 184, 0.26);
+  color: var(--ink-light);
+}
+
+.site-stage[data-glass-look="smoked-velvet"] .mock-longread {
+  background:
+    radial-gradient(circle at 18% 20%, rgba(247, 160, 184, 0.34), transparent 44%),
+    radial-gradient(circle at 86% 84%, rgba(250, 233, 215, 0.26), transparent 46%),
+    #2E1A23;
+}
+
+.site-stage[data-glass-look="smoked-velvet"] .mock-nav,
+.site-stage[data-glass-look="smoked-velvet"] .mock-glass {
+  background-image:
+    var(--tex-frost),
+    linear-gradient(145deg, rgba(40, 21, 30, 0.82) 0%, rgba(22, 11, 17, 0.90) 100%);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border: 1.5px solid rgba(255, 245, 248, 0.40);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.44),
+    inset 0 0 26px rgba(247, 160, 184, 0.08),
+    0 24px 48px -12px rgba(8, 3, 6, 0.56);
+  color: var(--ink-light);
+}
+
+.site-stage[data-glass-look="smoked-velvet"] .mock-portrait-frame {
+  background-image:
+    var(--tex-frost),
+    linear-gradient(145deg, rgba(48, 26, 36, 0.62) 0%, rgba(24, 13, 19, 0.74) 100%);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1.5px solid rgba(255, 245, 248, 0.36);
+}
+
+.site-stage[data-glass-look="smoked-velvet"] .mock-pill:hover {
+  background: rgba(247, 160, 184, 0.22);
+}
+
+.site-stage[data-glass-look="smoked-velvet"] .mock-pill--active {
+  background: rgba(247, 160, 184, 0.28);
+  border-color: rgba(247, 160, 184, 0.55);
+}
+
+.site-stage[data-glass-look="smoked-velvet"] .mock-badge,
+.site-stage[data-glass-look="smoked-velvet"] .mock-tags > span {
+  background: rgba(20, 10, 15, 0.64);
+  border: 1px solid rgba(251, 182, 196, 0.48);
+  color: #FFE3EC;
+}
+
+.site-stage[data-glass-look="smoked-velvet"] .mock-eyebrow {
+  color: #FFE3EC;
+}
+
+.site-stage[data-glass-look="smoked-velvet"] .mock-p,
+.site-stage[data-glass-look="smoked-velvet"] .mock-meta {
+  color: var(--ink-light-soft);
+}
+
+.site-stage[data-glass-look="smoked-velvet"] .mock-nav__cta,
+.site-stage[data-glass-look="smoked-velvet"] .mock-btn--primary {
+  background: var(--rose);
+  color: var(--ink);
+}
+
+.site-stage[data-glass-look="smoked-velvet"] .mock-btn--ghost {
+  background: rgba(255, 250, 246, 0.14);
+  border: 1px solid rgba(255, 250, 246, 0.38);
+  color: var(--ink-light);
+}
+
+/* В дымчатом режиме Артбук эскиза остаётся на светлой бумаге */
+.site-stage[data-glass-look="smoked-velvet"] .mock-sketch-card {
+  border-color: rgba(255, 245, 248, 0.24);
+}
+
+/* --- 05. КРИСТАЛЬНЫЙ РОЗОВЫЙ ЛЁД ИЗ ПАЛИТРЫ (pink-crystal) --- */
+.site-stage[data-glass-look="pink-crystal"] {
+  background-image:
+    var(--tex-crystal),
+    radial-gradient(ellipse 68% 44% at 16% 12%, rgba(247, 160, 184, 0.62), transparent 56%),
+    radial-gradient(ellipse 62% 48% at 84% 28%, rgba(250, 233, 215, 0.88), transparent 56%),
+    radial-gradient(ellipse 70% 50% at 48% 92%, rgba(251, 182, 196, 0.68), transparent 60%),
+    linear-gradient(155deg, #FBD4E0 0%, #FAF0E6 52%, #F9C6D5 100%);
+  border-color: rgba(247, 160, 184, 0.62);
+  color: var(--ink);
+}
+
+.site-stage[data-glass-look="pink-crystal"] .mock-longread {
+  background-image:
+    var(--tex-crystal),
+    radial-gradient(circle at 22% 18%, rgba(247, 144, 176, 0.56), transparent 48%),
+    radial-gradient(circle at 80% 78%, rgba(250, 224, 198, 0.78), transparent 50%),
+    linear-gradient(135deg, #F8B9CC 0%, #FCE8DE 54%, #F7A0B8 100%);
+}
+
+.site-stage[data-glass-look="pink-crystal"] .mock-nav,
+.site-stage[data-glass-look="pink-crystal"] .mock-glass {
+  background-image:
+    var(--tex-crystal),
+    linear-gradient(140deg, rgba(255, 248, 250, 0.80) 0%, rgba(253, 226, 236, 0.66) 54%, rgba(255, 244, 234, 0.78) 100%);
+  backdrop-filter: blur(18px) saturate(195%) brightness(1.04);
+  -webkit-backdrop-filter: blur(18px) saturate(195%) brightness(1.04);
+  border: 1.5px solid rgba(255, 255, 255, 0.94);
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 0.98),
+    inset 0 -3px 10px rgba(247, 130, 170, 0.34),
+    0 20px 44px -14px rgba(140, 35, 75, 0.24);
+  color: var(--ink);
+}
+
+.site-stage[data-glass-look="pink-crystal"] .mock-portrait-frame {
+  background-image:
+    var(--tex-crystal),
+    linear-gradient(145deg, rgba(255, 244, 248, 0.66) 0%, rgba(247, 160, 184, 0.44) 100%);
+  backdrop-filter: blur(18px) saturate(195%);
+  -webkit-backdrop-filter: blur(18px) saturate(195%);
+  border: 1.5px solid rgba(255, 255, 255, 0.94);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.96), 0 20px 42px -14px rgba(140, 35, 75, 0.24);
+}
+
+.site-stage[data-glass-look="pink-crystal"] .mock-badge,
+.site-stage[data-glass-look="pink-crystal"] .mock-tags > span {
+  background: rgba(255, 252, 253, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.96);
+  color: var(--accent-ink);
+}
+
+.site-stage[data-glass-look="pink-crystal"] .mock-eyebrow {
+  color: var(--accent-ink);
+}
+
+.site-stage[data-glass-look="pink-crystal"] .mock-p,
+.site-stage[data-glass-look="pink-crystal"] .mock-meta {
+  color: #3D2430;
+}
+
+.site-stage[data-glass-look="pink-crystal"] .mock-nav__cta,
+.site-stage[data-glass-look="pink-crystal"] .mock-btn--primary {
+  background: var(--rose);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  color: var(--ink);
+  box-shadow: 0 8px 20px -6px rgba(140, 35, 75, 0.34);
+}
+
+.site-stage[data-glass-look="pink-crystal"] .mock-btn--ghost {
+  background: rgba(255, 251, 252, 0.82);
+  border: 1px solid rgba(140, 35, 75, 0.24);
+  color: var(--ink);
+}
+
+/* ==========================================================================
+   СЕКЦИЯ 2: ПУЛЬТ СРАВНЕНИЯ ОПТИКИ + 5 КАРТОЧЕК РЯДОМ
+   ========================================================================== */
+.optic-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: var(--r-panel);
+  background: rgba(255, 253, 249, 0.92);
+  border: 1px solid rgba(36, 23, 29, 0.10);
+  margin-bottom: 24px;
+}
+
+.optic-toolbar__group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.optic-toolbar__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--ink-soft);
+  margin-right: 4px;
+}
+
+.tool-pill,
+.tool-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  border: 1.5px solid rgba(36, 23, 29, 0.14);
+  background: #FFFDF9;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.tool-pill:hover,
+.tool-step:hover {
+  background: #FDE8EF;
+  border-color: rgba(140, 35, 75, 0.36);
+}
+
+.tool-pill[aria-pressed="true"],
+.tool-step[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--milk);
+}
+
+.optic-toolbar__slider-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(36, 23, 29, 0.08);
+}
+
+/* Доступный ARIA-ползунок без <input> */
+.optic-slider {
+  position: relative;
+  flex: 1 1 200px;
+  min-width: 180px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+.optic-slider__track {
+  width: 100%;
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: linear-gradient(90deg, rgba(247, 160, 184, 0.55) 0%, rgba(36, 23, 29, 0.14) 50%, rgba(247, 160, 184, 0.55) 100%);
+}
+
+.optic-slider__thumb {
+  position: absolute;
+  top: 50%;
+  left: var(--slider-pct);
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--ink);
+  border: 3px solid #FFFDF9;
+  box-shadow: 0 4px 12px rgba(36, 23, 29, 0.30);
+  pointer-events: none;
+}
+
+.optic-toolbar__steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Сетка 5 карточек-сцен (журнальный ритм 3 сверху + 2 широких снизу без пустой дыры) */
+.compare-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+
+@media (min-width: 780px) and (max-width: 1119px) {
+  .compare-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .compare-grid .compare-card:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1120px) {
+  .compare-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 22px;
+  }
+  .compare-grid .compare-card:nth-child(-n+3) {
+    grid-column: span 2;
+  }
+  .compare-grid .compare-card:nth-child(n+4) {
+    grid-column: span 3;
+  }
+}
+
+.compare-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.compare-card__num {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent-ink);
+}
+
+.compare-card__title {
+  margin: 2px 0 0;
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  line-height: 1.26;
+}
+
+.compare-card__desc {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  flex-grow: 1;
+}
+
+.compare-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.compare-card__actions .btn-soft {
+  flex: 1 1 170px;
+}
+
+/* Сцена сравнения: резкий подвижный фон + стекло поверх */
+.optic-stage {
+  position: relative;
+  height: 390px;
+  border-radius: 28px;
+  overflow: hidden;
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 1px solid rgba(36, 23, 29, 0.14);
+  box-shadow: 0 22px 44px -18px rgba(36, 23, 29, 0.26);
+  background: #24171D;
+}
+
+.optic-stage__bg {
+  position: absolute;
+  inset: -24px -110px;
+  transform: translate3d(var(--shift), 0, 0);
+  transition: transform 0.08s linear;
+  pointer-events: none;
+}
+
+body.is-auto-drift .optic-stage__bg {
+  transition: none;
+  animation: bg-drift 7.5s ease-in-out infinite alternate;
+}
+
+@keyframes bg-drift {
+  0% { transform: translate3d(-72px, 0, 0); }
+  100% { transform: translate3d(72px, 0, 0); }
+}
+
+/* 4 реальных фона на выбор */
+body[data-scene="sketches"] .optic-stage__bg {
+  background-color: #F9CDD9;
+  background-image:
+    url('./media/sketch-floral-swords-artbook.webp'),
+    url('./media/sketch-seraphim-wings-artbook.webp'),
+    repeating-linear-gradient(
+      -34deg,
+      rgba(232, 92, 138, 0.30) 0px,
+      rgba(232, 92, 138, 0.30) 24px,
+      rgba(255, 250, 244, 0.78) 24px,
+      rgba(255, 250, 244, 0.78) 48px
+    );
+  background-size: 270px auto, 260px auto, auto;
+  background-position: 6% 10%, 96% 94%, center;
+  background-repeat: no-repeat, no-repeat, repeat;
+  filter: contrast(1.06) saturate(1.16);
+}
+
+body[data-scene="studio"] .optic-stage__bg {
+  background: url('./media/studio-lounge.webp') center / cover no-repeat;
+  filter: saturate(1.16) contrast(1.05);
+}
+
+body[data-scene="portrait"] .optic-stage__bg {
+  background: url('./media/master-nastya-portrait.webp') center 30% / cover no-repeat;
+  filter: saturate(1.14) contrast(1.04);
+}
+
+body[data-scene="tattoo"] .optic-stage__bg {
+  background: url('./media/work-koi-lycoris.webp') center / cover no-repeat;
+  filter: saturate(1.22) contrast(1.08);
+}
+
+.optic-stage__tag {
+  position: relative;
+  z-index: 2;
+  align-self: flex-start;
+  padding: 4px 11px;
+  border-radius: var(--r-pill);
+  background: rgba(36, 23, 29, 0.80);
+  color: var(--milk);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+/* Базовая стеклянная карточка в сравнении */
+.glass-pane {
+  position: relative;
+  z-index: 3;
+  border-radius: 24px;
+  padding: 18px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  isolation: isolate;
+}
+
+.glass-pane__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 4px 11px;
+  border-radius: var(--r-pill);
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.glass-pane__h {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  line-height: 1.24;
+  font-weight: 700;
+}
+
+.glass-pane__p {
+  margin: 0;
+  font-size: 0.87rem;
+  line-height: 1.48;
+  font-weight: 600;
+}
+
+.glass-pane__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.glass-pane__price {
+  font-family: var(--font-display);
+  font-size: 1.06rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.glass-pane__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 0 15px;
+  border-radius: var(--r-pill);
+  font-size: 0.82rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* 01. Инеевое стекло */
+.glass-pane--frosted-window {
+  background-image:
+    var(--tex-frost),
+    linear-gradient(145deg, rgba(255, 252, 249, 0.72) 0%, rgba(255, 242, 248, 0.56) 55%, rgba(255, 250, 246, 0.70) 100%);
+  backdrop-filter: blur(22px) saturate(172%) brightness(1.05);
+  -webkit-backdrop-filter: blur(22px) saturate(172%) brightness(1.05);
+  border: 1.5px solid rgba(255, 255, 255, 0.90);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.96),
+    inset 0 0 24px rgba(255, 255, 255, 0.32),
+    0 20px 42px rgba(24, 12, 18, 0.26);
+  color: var(--ink);
+}
+.glass-pane--frosted-window .glass-pane__badge {
+  background: rgba(255, 253, 250, 0.80);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  color: var(--accent-ink);
+}
+.glass-pane--frosted-window .glass-pane__cta {
+  background: var(--ink);
+  color: var(--milk);
+}
+
+/* 02. Хрустальная линза (веб-аппроксимация Liquid Glass) */
+.glass-pane--liquid-lens {
+  background:
+    radial-gradient(ellipse 94% 90% at 50% 50%, rgba(255, 253, 251, 0.84) 0%, rgba(255, 250, 248, 0.70) 68%, rgba(255, 255, 255, 0.36) 100%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.40) 0%, rgba(255, 255, 255, 0.12) 46%, rgba(255, 232, 242, 0.28) 100%);
+  backdrop-filter: blur(8px) saturate(215%) contrast(1.06) brightness(1.06);
+  -webkit-backdrop-filter: blur(8px) saturate(215%) contrast(1.06) brightness(1.06);
+  border: 1.5px solid rgba(255, 255, 255, 0.90);
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.98),
+    inset 2px 0 3px rgba(255, 255, 255, 0.76),
+    inset 0 -3px 7px rgba(247, 130, 174, 0.38),
+    inset -2px 0 6px rgba(154, 214, 255, 0.48),
+    0 22px 46px rgba(24, 12, 18, 0.32);
+  color: var(--ink);
+}
+.glass-pane--liquid-lens::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      122deg,
+      rgba(255, 255, 255, 0.62) 0%,
+      rgba(255, 255, 255, 0.20) 16%,
+      transparent 34%,
+      transparent 64%,
+      rgba(255, 255, 255, 0.28) 78%,
+      transparent 90%
+    ),
+    radial-gradient(ellipse 84% 40% at 22% 0%, rgba(255, 255, 255, 0.64), transparent 68%);
+}
+.glass-pane--liquid-lens::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 21px;
+  border: 1px solid rgba(255, 255, 255, 0.50);
+  pointer-events: none;
+}
+.glass-pane--liquid-lens .glass-pane__badge {
+  background: rgba(255, 255, 255, 0.80);
+  border: 1px solid rgba(255, 255, 255, 0.96);
+  color: var(--accent-ink);
+}
+.glass-pane--liquid-lens .glass-pane__cta {
+  background: var(--ink);
+  color: var(--milk);
+}
+
+/* 03. Рифлёное стекло */
+.glass-pane--fluted-studio {
+  background:
+    radial-gradient(ellipse 88% 82% at 50% 52%, rgba(255, 253, 249, 0.78) 0%, rgba(255, 246, 250, 0.54) 70%, rgba(255, 242, 248, 0.32) 100%);
+  backdrop-filter: blur(11px) saturate(190%) contrast(1.06);
+  -webkit-backdrop-filter: blur(11px) saturate(190%) contrast(1.06);
+  border: 1.5px solid rgba(255, 255, 255, 0.90);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -2px 5px rgba(140, 35, 75, 0.22),
+    0 20px 44px rgba(24, 12, 18, 0.28);
+  color: var(--ink);
+}
+.glass-pane--fluted-studio::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.62) 0px,
+    rgba(255, 255, 255, 0.14) 4px,
+    rgba(36, 23, 29, 0.10) 11px,
+    rgba(255, 255, 255, 0.48) 15px,
+    rgba(255, 255, 255, 0.06) 19px
+  );
+}
+.glass-pane--fluted-studio .glass-pane__badge {
+  background: rgba(255, 253, 250, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  color: var(--accent-ink);
+}
+.glass-pane--fluted-studio .glass-pane__cta {
+  background: var(--ink);
+  color: var(--milk);
+}
+
+/* 04. Дымчатый бархат */
+.glass-pane--smoked-velvet {
+  background-image:
+    var(--tex-frost),
+    linear-gradient(145deg, rgba(40, 21, 30, 0.82) 0%, rgba(22, 11, 17, 0.90) 100%);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border: 1.5px solid rgba(255, 245, 248, 0.46);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.48),
+    inset 0 0 26px rgba(255, 255, 255, 0.08),
+    0 22px 46px rgba(10, 4, 8, 0.46);
+  color: var(--ink-light);
+}
+.glass-pane--smoked-velvet .glass-pane__p {
+  color: var(--ink-light-soft);
+}
+.glass-pane--smoked-velvet .glass-pane__badge {
+  background: rgba(18, 10, 14, 0.68);
+  border: 1px solid rgba(251, 182, 196, 0.48);
+  color: #FFE3EC;
+}
+.glass-pane--smoked-velvet .glass-pane__cta {
+  background: var(--rose);
+  color: var(--ink);
+}
+
+/* 05. Кристальный розовый лёд */
+.glass-pane--pink-crystal {
+  background-image:
+    var(--tex-crystal),
+    linear-gradient(140deg, rgba(255, 245, 248, 0.78) 0%, rgba(252, 222, 234, 0.64) 52%, rgba(255, 242, 232, 0.76) 100%);
+  backdrop-filter: blur(18px) saturate(195%) brightness(1.04);
+  -webkit-backdrop-filter: blur(18px) saturate(195%) brightness(1.04);
+  border: 1.5px solid rgba(255, 255, 255, 0.94);
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 0.98),
+    inset 0 -3px 10px rgba(247, 130, 170, 0.38),
+    0 20px 44px rgba(140, 35, 75, 0.28);
+  color: var(--ink);
+}
+.glass-pane--pink-crystal .glass-pane__badge {
+  background: rgba(255, 252, 253, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.96);
+  color: var(--accent-ink);
+}
+.glass-pane--pink-crystal .glass-pane__cta {
+  background: var(--ink);
+  color: var(--milk);
+}
+
+/* ==========================================================================
+   СЕКЦИЯ 3: БЛОК ВЫБОРА И КОПИРОВАНИЯ
+   ========================================================================== */
+.summary-shell {
+  padding: 22px 18px;
+  border-radius: 32px;
+  background: rgba(255, 253, 249, 0.94);
+  border: 1.5px solid rgba(247, 160, 184, 0.44);
+  box-shadow: 0 20px 48px -24px rgba(36, 23, 29, 0.16);
+}
+
+@media (min-width: 768px) {
+  .summary-shell {
+    padding: 32px;
+  }
+}
+
+.summary-shell__head {
+  margin-bottom: 22px;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+
+@media (min-width: 960px) {
+  .summary-grid {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    align-items: start;
+  }
+}
+
+.summary-subhead {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.summary-subhead--mt {
+  margin-top: 22px;
+}
+
+.choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.choice-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-height: 54px;
+  padding: 12px 14px;
+  border-radius: var(--r-control);
+  border: 1.5px solid rgba(36, 23, 29, 0.12);
+  background: #FFFDF9;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.choice-row:hover {
+  background: #FFF4F8;
+  border-color: rgba(140, 35, 75, 0.36);
+}
+
+.choice-row[aria-pressed="true"] {
+  background: #FFF1F6;
+  border-color: var(--accent-ink);
+}
+
+.choice-row__box {
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border-radius: 7px;
+  border: 1.5px solid rgba(36, 23, 29, 0.28);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: transparent;
+  background: #FFFFFF;
+}
+
+.choice-row[aria-pressed="true"] .choice-row__box {
+  background: var(--ready);
+  border-color: var(--ready);
+  color: #FFFFFF;
+}
+
+.choice-row__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.choice-row__text strong {
+  font-size: 0.92rem;
+  line-height: 1.28;
+}
+
+.choice-row__text span {
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+
+.tweak-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tweak-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  border: 1.5px solid rgba(36, 23, 29, 0.14);
+  background: #FFFDF9;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.tweak-pill:hover {
+  background: #FFF2F6;
+  border-color: rgba(140, 35, 75, 0.38);
+}
+
+.tweak-pill__ico {
+  display: none;
+}
+
+.tweak-pill[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--milk);
+}
+
+.tweak-pill[aria-pressed="true"] .tweak-pill__ico {
+  display: inline-flex;
+}
+
+.summary-preview-card {
+  padding: 18px;
+  border-radius: var(--r-card);
+  background: var(--milk);
+  border: 1px solid rgba(36, 23, 29, 0.10);
+}
+
+.summary-preview-card__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.summary-preview-card__label {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.summary-preview-card__badge {
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  background: rgba(247, 160, 184, 0.28);
+  color: var(--accent-ink);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.summary-preview-text {
+  margin: 0;
+  padding: 14px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  border: 1px solid rgba(36, 23, 29, 0.08);
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  line-height: 1.52;
+  color: var(--ink);
+  white-space: pre-wrap;
+  word-break: break-word;
+  min-height: 120px;
+}
+
+.summary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.summary-actions .btn-primary-lab {
+  flex: 1 1 200px;
+}
+
+.summary-toast {
+  margin: 10px 0 0;
+  min-height: 22px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ready);
+}
+
+/* ==========================================================================
+   ПОДВАЛ
+   ========================================================================== */
+.lab-footer {
+  border-top: 1px solid rgba(36, 23, 29, 0.08);
+  padding: 20px 0 36px;
+  color: var(--ink-muted);
+  font-size: 0.84rem;
+}
+
+.lab-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+/* ==========================================================================
+   ДОСТУПНОСТЬ: REDUCED MOTION & REDUCED TRANSPARENCY (ВСЕГДА В КОНЦЕ ФАЙЛА!)
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  body.is-auto-drift .optic-stage__bg {
+    animation: none !important;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+.tool-step:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .lab-topbar,
+  .site-stage[data-glass-look] .mock-nav,
+  .site-stage[data-glass-look] .mock-glass,
+  .site-stage[data-glass-look] .mock-portrait-frame,
+  .glass-pane {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .lab-topbar {
+    background: #FAF5EC;
+  }
+
+  .lab-nav__link:not(.lab-nav__link--accent):hover {
+    background: #F9DCE6;
+  }
+
+  .lab-nav__link--accent:hover {
+    background: #3B242E;
+  }
+
+  .optic-stage__tag {
+    background: #24171D;
+  }
+
+  .site-stage[data-glass-look] .mock-nav,
+  .site-stage[data-glass-look] .mock-glass,
+  .site-stage[data-glass-look] .mock-portrait-frame,
+  .glass-pane--frosted-window,
+  .glass-pane--liquid-lens,
+  .glass-pane--fluted-studio,
+  .glass-pane--pink-crystal {
+    background: #FFFDF9;
+    background-image: none;
+    color: var(--ink);
+  }
+
+  .site-stage[data-glass-look] .mock-pill:hover,
+  .site-stage[data-glass-look] .mock-pill--active {
+    background: #F9DCE6;
+  }
+
+  .site-stage[data-glass-look="smoked-velvet"] .mock-nav,
+  .site-stage[data-glass-look="smoked-velvet"] .mock-glass,
+  .site-stage[data-glass-look="smoked-velvet"] .mock-portrait-frame,
+  .glass-pane--smoked-velvet {
+    background: #24171D;
+    background-image: none;
+    color: var(--ink-light);
+  }
+
+  .site-stage[data-glass-look="smoked-velvet"] .mock-pill:hover,
+  .site-stage[data-glass-look="smoked-velvet"] .mock-pill--active {
+    background: #472A37;
+  }
+
+  .site-stage[data-glass-look] .mock-nav::before,
+  .site-stage[data-glass-look] .mock-glass::before,
+  .site-stage[data-glass-look] .mock-glass::after,
+  .glass-pane--liquid-lens::before,
+  .glass-pane--liquid-lens::after,
+  .glass-pane--fluted-studio::before {
+    background: none;
+    background-image: none;
+    border-color: transparent;
+  }
+}
