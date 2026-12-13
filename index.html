@@ -10,6 +10,7 @@
   <link rel="icon" href="./favicon.ico" sizes="32x32">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="manifest" href="./site.webmanifest">
   <meta name="theme-color" content="#FAF5EC">
 
   <meta property="og:type" content="website">
@@ -18,8 +19,16 @@
   <meta property="og:title" content="Магентали (Magentali) — тату-студия и индивидуальный практикум в Липецке">
   <meta property="og:description" content="Нежная графика, точечный випшейдинг, цветные проекты и наставничество 1-на-1. Стерильный кабинет в ТЦ «Форум», запись без звонков в Telegram @Magenttall.">
   <meta property="og:url" content="https://magentali.ru/">
-  <meta property="og:image" content="https://magentali.ru/assets/media/hero-hummingbird.webp">
+  <meta property="og:image" content="https://magentali.ru/assets/media/og-home.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Магентали (Magentali) — приватная тату-студия и практикум 1-на-1 в Липецке, ТЦ «Форум»">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Магентали (Magentali) — тату-студия и практикум в Липецке">
+  <meta name="twitter:description" content="Нежная графика, випшейдинг, цветные проекты и наставничество 1-на-1. ТЦ «Форум», каб. 114, запись в Telegram @Magenttall.">
+  <meta name="twitter:image" content="https://magentali.ru/assets/media/og-home.jpg">
+  <meta name="twitter:image:alt" content="Магентали (Magentali) — тату-студия и практикум 1-на-1 в Липецке">
 
   <link rel="preload" href="./assets/fonts/onest-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/geologica-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
@@ -30,6 +39,16 @@
 {
   "@context": "https://schema.org",
   "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://magentali.ru/#website",
+      "url": "https://magentali.ru/",
+      "name": "Магентали (Magentali Tattoo)",
+      "inLanguage": "ru-RU",
+      "publisher": {
+        "@id": "https://magentali.ru/#studio"
+      }
+    },
     {
       "@type": "TattooParlor",
       "@id": "https://magentali.ru/#studio",

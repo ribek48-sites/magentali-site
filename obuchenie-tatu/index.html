@@ -10,6 +10,7 @@
   <link rel="icon" href="../favicon.ico" sizes="32x32">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="manifest" href="../site.webmanifest">
   <meta name="theme-color" content="#FAF5EC">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ru_RU">
@@ -17,8 +18,16 @@
   <meta property="og:title" content="Индивидуальный практикум и наставничество по тату 1-на-1 | Магентали">
   <meta property="og:description" content="Индивидуальное практическое наставничество 1-на-1 по тату, студийному свету и съёмке работ в Липецке (ТЦ «Форум», каб. 114).">
   <meta property="og:url" content="https://magentali.ru/obuchenie-tatu/">
-  <meta property="og:image" content="https://magentali.ru/assets/media/studio-lounge.webp">
+  <meta property="og:image" content="https://magentali.ru/assets/media/og-course.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Индивидуальный практикум по тату и съёмке работ 1-на-1 — студия Магентали в Липецке">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Практикум по тату 1-на-1 в Липецке — Магентали (Magentali)">
+  <meta name="twitter:description" content="Техника, стерильность, практика на моделях, студийный свет и съёмка работ в ТЦ «Форум», каб. 114.">
+  <meta name="twitter:image" content="https://magentali.ru/assets/media/og-course.jpg">
+  <meta name="twitter:image:alt" content="Практикум по тату 1-на-1 в Липецке — Магентали">
   <link rel="preload" href="../assets/fonts/onest-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/geologica-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/media/studio-lounge.webp" as="image" type="image/webp" fetchpriority="high">
@@ -26,29 +35,51 @@
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "Service",
-  "@id": "https://magentali.ru/obuchenie-tatu/#course",
-  "name": "Индивидуальный практикум и наставничество по тату 1-на-1 в Липецке | Магентали",
-  "serviceType": "Индивидуальное практическое наставничество по художественной татуировке",
-  "description": "Делюсь личным практическим опытом: как не просто делать чистые татуировки и понимать светотень (5 лет художки), а выставлять студийный свет, вкусно снимать работы и грамотно упаковывать себя как мастера (база ЛКИС: фото, видео, дизайн и маркетинг).",
-  "dateModified": "2026-12-13",
-  "areaServed": {
-    "@type": "City",
-    "name": "Липецк"
-  },
-  "provider": {
-    "@type": "TattooParlor",
-    "@id": "https://magentali.ru/#studio",
-    "name": "Магентали (Magentali Tattoo)",
-    "url": "https://magentali.ru/",
-    "address": {
-      "@type": "PostalAddress",
-      "addressCountry": "RU",
-      "addressRegion": "Липецкая область",
-      "addressLocality": "Липецк",
-      "streetAddress": "проспект Победы, 124, ТЦ «Форум», 1 вход, кабинет 114"
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://magentali.ru/obuchenie-tatu/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Магентали — тату-студия в Липецке",
+          "item": "https://magentali.ru/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Практикум по тату 1-на-1",
+          "item": "https://magentali.ru/obuchenie-tatu/"
+        }
+      ]
+    },
+    {
+      "@type": "Service",
+      "@id": "https://magentali.ru/obuchenie-tatu/#course",
+      "name": "Индивидуальный практикум и наставничество по тату 1-на-1 в Липецке | Магентали",
+      "serviceType": "Индивидуальное практическое наставничество по художественной татуировке",
+      "description": "Делюсь личным практическим опытом: как не просто делать чистые татуировки и понимать светотень (5 лет художки), а выставлять студийный свет, вкусно снимать работы и грамотно упаковывать себя как мастера (база ЛКИС: фото, видео, дизайн и маркетинг).",
+      "dateModified": "2026-12-13",
+      "areaServed": {
+        "@type": "City",
+        "name": "Липецк"
+      },
+      "provider": {
+        "@type": "TattooParlor",
+        "@id": "https://magentali.ru/#studio",
+        "name": "Магентали (Magentali Tattoo)",
+        "url": "https://magentali.ru/",
+        "address": {
+          "@type": "PostalAddress",
+          "addressCountry": "RU",
+          "addressRegion": "Липецкая область",
+          "addressLocality": "Липецк",
+          "streetAddress": "проспект Победы, 124, ТЦ «Форум», 1 вход, кабинет 114"
+        }
+      }
     }
-  }
+  ]
 }
   </script>
 </head>
