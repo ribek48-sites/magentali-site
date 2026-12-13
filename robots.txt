@@ -2,3 +2,5 @@
 User-agent: *
 Disallow: /
 Disallow: /*_before.webp
+Disallow: /idei-dlya-nasti/
+Disallow: /assets/showroom/
