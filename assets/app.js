@@ -72,14 +72,72 @@
     }
   }
 
-  /* --- 1. Кураторское портфолио (6 -> 12) и фильтр по направлениям --- */
+  /* --- 1. Горизонтальная карусель портфолио + фильтр по направлениям --- */
   const filterTabs = Array.from(document.querySelectorAll('[data-filter]'));
-  const portfolioGrid = document.getElementById('portfolio-grid');
+  const portfolioTrack = document.getElementById('portfolio-grid');
   const workCards = Array.from(document.querySelectorAll('[data-work-card]'));
-  const moreWrap = document.getElementById('portfolio-more-wrap');
-  const moreBtn = document.getElementById('portfolio-more');
+  const portfolioCounter = document.getElementById('portfolio-counter');
+  const portfolioPrev = document.getElementById('portfolio-prev');
+  const portfolioNext = document.getElementById('portfolio-next');
   let activeFilter = 'all';
-  let userExpanded = false;
+
+  function bindHorizontalTrack(trackEl, getVisibleCards, counterEl, prevBtn, nextBtn, labels) {
+    if (!trackEl) return () => {};
+    const getGap = () => {
+      const style = window.getComputedStyle(trackEl);
+      return parseFloat(style.columnGap || style.gap || '16') || 16;
+    };
+    const update = () => {
+      const cards = getVisibleCards();
+      const total = cards.length;
+      if (!total) {
+        if (counterEl) counterEl.textContent = '';
+        if (prevBtn) prevBtn.disabled = true;
+        if (nextBtn) nextBtn.disabled = true;
+        return;
+      }
+      const gap = getGap();
+      const cardWidth = Math.max(1, cards[0].offsetWidth);
+      const stepWidth = Math.max(1, cardWidth + gap);
+      const maxScroll = Math.max(0, trackEl.scrollWidth - trackEl.clientWidth);
+      const visibleCols = Math.max(1, Math.min(total, Math.floor((trackEl.clientWidth + gap + 12) / stepWidth)));
+      const startIdx = Math.min(
+        total - visibleCols + 1,
+        Math.max(1, Math.round(trackEl.scrollLeft / stepWidth) + 1)
+      );
+      const endIdx = Math.min(total, startIdx + visibleCols - 1);
+      if (counterEl) {
+        counterEl.textContent = visibleCols > 1 && endIdx > startIdx
+          ? `${labels.plural}${NBSP}${startIdx}–${endIdx}${NBSP}из${NBSP}${total}`
+          : `${labels.single}${NBSP}${startIdx}${NBSP}из${NBSP}${total}`;
+      }
+      if (prevBtn) prevBtn.disabled = trackEl.scrollLeft <= 4;
+      if (nextBtn) nextBtn.disabled = trackEl.scrollLeft >= maxScroll - 4;
+    };
+
+    const scrollStep = (dir) => {
+      const cards = getVisibleCards();
+      if (!cards.length) return;
+      const step = Math.max(180, cards[0].offsetWidth + getGap());
+      trackEl.scrollBy({ left: dir * step, behavior: scrollBehavior });
+    };
+
+    trackEl.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update, { passive: true });
+    if (prevBtn) prevBtn.addEventListener('click', () => scrollStep(-1));
+    if (nextBtn) nextBtn.addEventListener('click', () => scrollStep(1));
+    update();
+    return update;
+  }
+
+  const updatePortfolioTrack = bindHorizontalTrack(
+    portfolioTrack,
+    () => workCards.filter((c) => !c.hidden),
+    portfolioCounter,
+    portfolioPrev,
+    portfolioNext,
+    { single: 'Работа', plural: 'Работы' }
+  );
 
   function syncPortfolioView() {
     workCards.forEach((card) => {
@@ -87,20 +145,10 @@
       const visible = activeFilter === 'all' || tags.includes(activeFilter);
       card.hidden = !visible;
     });
-
-    const isExpanded = activeFilter !== 'all' || userExpanded;
-    if (portfolioGrid) {
-      portfolioGrid.setAttribute('data-expanded', isExpanded ? 'true' : 'false');
+    if (portfolioTrack) {
+      portfolioTrack.scrollTo({ left: 0, behavior: 'auto' });
     }
-    if (moreWrap) {
-      moreWrap.hidden = activeFilter !== 'all';
-    }
-    if (moreBtn) {
-      moreBtn.setAttribute('aria-expanded', userExpanded ? 'true' : 'false');
-      moreBtn.textContent = userExpanded
-        ? `Свернуть до${NBSP}6${NBSP}работ`
-        : `Показать все${NBSP}${workCards.length}${NBSP}работ`;
-    }
+    updatePortfolioTrack();
   }
 
   filterTabs.forEach((tab) => {
@@ -113,12 +161,17 @@
     });
   });
 
-  if (moreBtn) {
-    moreBtn.addEventListener('click', () => {
-      userExpanded = !userExpanded;
-      syncPortfolioView();
-    });
-  }
+  /* --- 1b. Горизонтальная карусель свободных эскизов «Артбук» --- */
+  const sketchesTrack = document.getElementById('sketches-track');
+  const sketchCards = sketchesTrack ? Array.from(sketchesTrack.querySelectorAll('.sketch-card')) : [];
+  bindHorizontalTrack(
+    sketchesTrack,
+    () => sketchCards,
+    document.getElementById('sketches-counter'),
+    document.getElementById('sketches-prev'),
+    document.getElementById('sketches-next'),
+    { single: 'Эскиз', plural: 'Эскизы' }
+  );
 
   /* --- 2. Тактильная драг-шторка «Было до / Результат» (без <input>) --- */
   function createCompareController(stageEl, handleEl, initialPct, onChange) {
@@ -267,23 +320,23 @@
   const intentMeta = {
     idea: {
       label: 'тату по своей идее',
-      greeting: 'Привет, Настя. Хочу записаться на тату по своей идее.'
+      greeting: 'Привет! Хочу записаться на тату по своей идее.'
     },
     sketch: {
-      label: 'свободный эскиз Насти',
-      greeting: 'Привет, Настя. Хочу забронировать твой свободный эскиз (1 эскиз = 1 человек).'
+      label: 'свободный эскиз из Артбука',
+      greeting: 'Привет! Хочу забронировать свободный эскиз (1 эскиз = 1 человек).'
     },
     coverup: {
       label: 'перекрытие или реставрация старой тату',
-      greeting: 'Привет, Настя. Хочу обновить или перекрыть старую татуировку.'
+      greeting: 'Привет! Хочу обновить или перекрыть старую татуировку.'
     },
     model: {
       label: 'проект на модельных условиях',
-      greeting: 'Привет, Настя. Интересует татуировка на модельных условиях.'
+      greeting: 'Привет! Интересует татуировка на модельных условиях.'
     },
     course: {
-      label: 'индивидуальный практикум 1-на-1',
-      greeting: 'Привет, Настя. Интересует твоё индивидуальное наставничество по тату и съёмке работ в Липецке.'
+      label: 'индивидуальное обучение 1-на-1',
+      greeting: 'Привет! Интересует индивидуальное обучение тату с нуля 1-на-1 в Липецке.'
     }
   };
 
@@ -320,14 +373,14 @@
     let copyLines = [];
 
     if (isCourse) {
-      priceText = `1${NBHYPHEN}на${NBHYPHEN}1 · по${NBSP}запросу`;
-      noteText = `Гибкий график в студии (ТЦ${NBSP}«Форум», каб.${NBSP}114)`;
+      priceText = `45${NBSP}000${NBSP}₽`;
+      noteText = `Базовый курс с нуля · 7–15${NBSP}дней · машинка, расходники и сертификат входят`;
       copyLines = [
         intentMeta.course.greeting,
         '',
-        'Подскажи, пожалуйста, темы встреч, сколько дней практики и стоимость практикума.',
-        'Мой опыт сейчас: с нуля / есть база (подчеркну в чате).',
-        'Удобные дни для старта: обсудим в переписке.'
+        'Интересует базовый курс с нуля (7–15 дней, 45 000 ₽, с выдачей машинки, расходников и сертификата).',
+        'Подскажи, пожалуйста, ближайшие свободные даты для старта.',
+        'Удобный график встреч: обсудим в переписке.'
       ];
       previewLines = copyLines;
     } else {
@@ -690,8 +743,7 @@
   }
 
   function getCurrentlyVisibleCards() {
-    const expanded = !portfolioGrid || portfolioGrid.getAttribute('data-expanded') === 'true';
-    return workCards.filter((c) => !c.hidden && (expanded || !c.hasAttribute('data-extra')));
+    return workCards.filter((c) => !c.hidden);
   }
 
   document.querySelectorAll('[data-open-work]').forEach((btn) => {
@@ -1051,57 +1103,27 @@
     });
   }
 
-  /* --- 8. Навигация и плавный бегунок мобильного дока (transform + opacity only) --- */
-  const dockEl = document.querySelector('.mobile-dock');
-  const dockPill = document.getElementById('mobile-dock-pill');
-  const dockLinks = Array.from(document.querySelectorAll('.mobile-dock [data-dock-target]'));
-  const topNavLinks = Array.from(document.querySelectorAll('.top-nav a[href^="#"]'));
+  /* --- 8. Подсветка активной плашки в закреплённой верхней панели --- */
+  const stickyPillsWrap = document.getElementById('sticky-pills');
+  const navPills = Array.from(document.querySelectorAll('.nav-pill[data-nav-target]'));
 
-  if (dockEl) {
-    try {
-      const savedPhysics = localStorage.getItem('ui-kit:dock-physics');
-      if (savedPhysics === 'plain') {
-        dockEl.setAttribute('data-physics', 'plain');
-      }
-    } catch (_) {
-      /* storage недоступен */
-    }
-  }
-
-  function updateDockPill(activeDockLink) {
-    if (!dockPill || !dockEl) return;
-    if (!activeDockLink) {
-      dockPill.style.opacity = '0';
-      return;
-    }
-    const left = activeDockLink.offsetLeft;
-    if (activeDockLink.offsetWidth <= 0) {
-      dockPill.style.opacity = '0';
-      return;
-    }
-    dockPill.style.transform = `translate3d(${left}px, 0, 0)`;
-    dockPill.style.opacity = '1';
-  }
-
-  function setActiveSection(sectionId) {
-    let matchedDock = null;
-    dockLinks.forEach((link) => {
-      const isMatch = Boolean(sectionId) && link.getAttribute('data-dock-target') === sectionId;
-      link.setAttribute('data-active', isMatch ? 'true' : 'false');
-      if (isMatch) matchedDock = link;
+  function setActiveNavPill(sectionId) {
+    if (!navPills.length) return;
+    let activePill = null;
+    navPills.forEach((pill) => {
+      const isMatch = pill.getAttribute('data-nav-target') === sectionId;
+      pill.setAttribute('data-active', isMatch ? 'true' : 'false');
+      if (isMatch) activePill = pill;
     });
-    updateDockPill(matchedDock);
-
-    topNavLinks.forEach((link) => {
-      const hrefId = (link.getAttribute('href') || '').replace(/^#/, '');
-      link.setAttribute('data-active', Boolean(sectionId) && hrefId === sectionId ? 'true' : 'false');
-    });
+    if (activePill && stickyPillsWrap) {
+      const targetLeft = activePill.offsetLeft - (stickyPillsWrap.clientWidth - activePill.offsetWidth) / 2;
+      stickyPillsWrap.scrollTo({ left: Math.max(0, targetLeft), behavior: scrollBehavior });
+    }
   }
 
-  if ('IntersectionObserver' in window && (dockLinks.length || topNavLinks.length)) {
-    const trackedIds = ['portfolio', 'eskizy', 'studio', 'price', 'kurs', 'etapy', 'otzyvy', 'faq', 'contacts'];
-    const dockCapable = new Set(dockLinks.map((l) => l.getAttribute('data-dock-target')));
-    const topCapable = new Set(topNavLinks.map((l) => (l.getAttribute('href') || '').replace(/^#/, '')));
+  if ('IntersectionObserver' in window && navPills.length) {
+    const trackedIds = ['about-hero', 'portfolio', 'eskizy', 'studio', 'kurs', 'price', 'otzyvy', 'contacts'];
+    const navCapable = new Set(navPills.map((p) => p.getAttribute('data-nav-target')));
     const visibleSet = new Set();
 
     const io = new IntersectionObserver(
@@ -1114,28 +1136,16 @@
             visibleSet.delete(id);
           }
         });
-        if (window.scrollY < 180) {
-          setActiveSection(null);
+        if (window.scrollY < 160) {
+          setActiveNavPill('about-hero');
           return;
         }
-        const firstVisible = trackedIds.find((id) => visibleSet.has(id)) || null;
+        const firstVisible = trackedIds.find((id) => visibleSet.has(id) && navCapable.has(id)) || null;
         if (firstVisible) {
-          const dockTarget = dockCapable.has(firstVisible) ? firstVisible : null;
-          const topTarget = topCapable.has(firstVisible) ? firstVisible : null;
-          topNavLinks.forEach((link) => {
-            const hrefId = (link.getAttribute('href') || '').replace(/^#/, '');
-            link.setAttribute('data-active', Boolean(topTarget) && hrefId === topTarget ? 'true' : 'false');
-          });
-          let matchedDock = null;
-          dockLinks.forEach((link) => {
-            const isMatch = Boolean(dockTarget) && link.getAttribute('data-dock-target') === dockTarget;
-            link.setAttribute('data-active', isMatch ? 'true' : 'false');
-            if (isMatch) matchedDock = link;
-          });
-          updateDockPill(matchedDock);
+          setActiveNavPill(firstVisible);
         }
       },
-      { rootMargin: '-24% 0px -56% 0px', threshold: 0.02 }
+      { rootMargin: '-18% 0px -62% 0px', threshold: 0.02 }
     );
 
     trackedIds.forEach((id) => {
@@ -1144,14 +1154,9 @@
     });
 
     window.addEventListener('scroll', () => {
-      if (window.scrollY < 140) {
-        setActiveSection(null);
+      if (window.scrollY < 120) {
+        setActiveNavPill('about-hero');
       }
-    }, { passive: true });
-
-    window.addEventListener('resize', () => {
-      const current = dockLinks.find((l) => l.getAttribute('data-active') === 'true') || null;
-      updateDockPill(current);
     }, { passive: true });
   }
 })();
