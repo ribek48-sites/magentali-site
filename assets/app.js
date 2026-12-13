@@ -1,13 +1,39 @@
 /* ==========================================================================
    Magentali Tattoo — Клиентская интерактивность (Vanilla JS, 0 библиотек)
-   0 форм сбора персональных данных (152-ФЗ РФ), 0 % CPU в покое
+   0 форм сбора ПДн (152-ФЗ РФ), тактильная шторка До/После, 0 % CPU в покое
    ========================================================================== */
 (function () {
   'use strict';
 
   const TG_USERNAME = 'Magenttall';
+  const NBSP = '\u00A0';
+  const NBHYPHEN = '\u2011';
+  const EMPTY_IMG = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+  const prefersReducedMotion = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const scrollBehavior = prefersReducedMotion ? 'auto' : 'smooth';
 
-  /* --- Утилита показа статуса "Скопировано" --- */
+  function bindArrowNav(items, onActivate) {
+    items.forEach((item, idx) => {
+      item.addEventListener('keydown', (e) => {
+        let nextIdx = null;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+          nextIdx = (idx + 1) % items.length;
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+          nextIdx = (idx - 1 + items.length) % items.length;
+        } else if (e.key === 'Home') {
+          nextIdx = 0;
+        } else if (e.key === 'End') {
+          nextIdx = items.length - 1;
+        }
+        if (nextIdx === null) return;
+        e.preventDefault();
+        items[nextIdx].focus();
+        onActivate(items[nextIdx]);
+      });
+    });
+  }
+
+  /* --- Утилита показа статуса «Скопировано» --- */
   const toastEl = document.getElementById('status-toast');
   let toastTimer = null;
 
@@ -46,43 +72,187 @@
     }
   }
 
-  /* --- 1. Фильтр портфолио --- */
+  /* --- 1. Кураторское портфолио (6 -> 12) и фильтр по направлениям --- */
   const filterTabs = Array.from(document.querySelectorAll('[data-filter]'));
+  const portfolioGrid = document.getElementById('portfolio-grid');
   const workCards = Array.from(document.querySelectorAll('[data-work-card]'));
+  const moreWrap = document.getElementById('portfolio-more-wrap');
+  const moreBtn = document.getElementById('portfolio-more');
+  let activeFilter = 'all';
+  let userExpanded = false;
+
+  function syncPortfolioView() {
+    workCards.forEach((card) => {
+      const tags = (card.getAttribute('data-tags') || '').split(',');
+      const visible = activeFilter === 'all' || tags.includes(activeFilter);
+      card.hidden = !visible;
+    });
+
+    const isExpanded = activeFilter !== 'all' || userExpanded;
+    if (portfolioGrid) {
+      portfolioGrid.setAttribute('data-expanded', isExpanded ? 'true' : 'false');
+    }
+    if (moreWrap) {
+      moreWrap.hidden = activeFilter !== 'all';
+    }
+    if (moreBtn) {
+      moreBtn.setAttribute('aria-expanded', userExpanded ? 'true' : 'false');
+      moreBtn.textContent = userExpanded
+        ? `Свернуть до${NBSP}6${NBSP}работ`
+        : `Показать все${NBSP}${workCards.length}${NBSP}работ`;
+    }
+  }
 
   filterTabs.forEach((tab) => {
     tab.addEventListener('click', () => {
-      const target = tab.getAttribute('data-filter');
+      activeFilter = tab.getAttribute('data-filter') || 'all';
       filterTabs.forEach((t) => {
-        const active = t === tab ? 'true' : 'false';
-        t.setAttribute('aria-pressed', active);
+        t.setAttribute('aria-pressed', t === tab ? 'true' : 'false');
       });
-      workCards.forEach((card) => {
-        const tags = (card.getAttribute('data-tags') || '').split(',');
-        const visible = target === 'all' || tags.includes(target);
-        card.hidden = !visible;
-      });
+      syncPortfolioView();
     });
   });
 
-  /* --- 2. Тумблер "Было до / Результат" на перекрытиях --- */
-  document.querySelectorAll('[data-before-toggle]').forEach((btn) => {
+  if (moreBtn) {
+    moreBtn.addEventListener('click', () => {
+      userExpanded = !userExpanded;
+      syncPortfolioView();
+    });
+  }
+
+  /* --- 2. Тактильная драг-шторка «Было до / Результат» (без <input>) --- */
+  function createCompareController(stageEl, handleEl, initialPct, onChange) {
+    if (!stageEl || !handleEl) return null;
+    let currentPct = initialPct;
+    let activePointerId = null;
+    let dragMode = null; /* 'active' | 'pending' */
+    let startX = 0;
+    let startY = 0;
+
+    function setPos(pct) {
+      const clamped = Math.max(0, Math.min(100, pct));
+      currentPct = clamped;
+      stageEl.style.setProperty('--compare-pos', `${clamped.toFixed(2)}%`);
+      handleEl.setAttribute('aria-valuenow', String(Math.round(clamped)));
+
+      const badgeBefore = stageEl.querySelector('.compare__badge--before');
+      const badgeAfter = stageEl.querySelector('.compare__badge--after');
+      if (badgeBefore) badgeBefore.style.opacity = clamped < 18 ? '0.2' : '1';
+      if (badgeAfter) badgeAfter.style.opacity = clamped > 82 ? '0.2' : '1';
+
+      if (typeof onChange === 'function') onChange(clamped);
+    }
+
+    function updateFromClientX(clientX) {
+      const rect = stageEl.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      const pct = ((clientX - rect.left) / rect.width) * 100;
+      setPos(pct);
+    }
+
+    function engageCapture(pointerId) {
+      dragMode = 'active';
+      stageEl.setAttribute('data-dragging', 'true');
+      try {
+        stageEl.setPointerCapture(pointerId);
+      } catch (_) {
+        /* capture недоступен */
+      }
+    }
+
+    function onPointerDown(e) {
+      if (e.target.closest('.compare__zoom-btn')) {
+        return;
+      }
+      if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+
+      activePointerId = e.pointerId;
+      startX = e.clientX;
+      startY = e.clientY;
+
+      /* На тач-экранах вне самой ручки ждём подтверждения горизонтального свайпа, чтобы не дёргать шторку при прокрутке */
+      const isDirectHandle = Boolean(e.target.closest('.compare__handle'));
+      if (e.pointerType === 'touch' && !isDirectHandle) {
+        dragMode = 'pending';
+        return;
+      }
+
+      engageCapture(e.pointerId);
+      updateFromClientX(e.clientX);
+    }
+
+    function onPointerMove(e) {
+      if (activePointerId === null || e.pointerId !== activePointerId) return;
+      if (dragMode === 'pending') {
+        const dx = Math.abs(e.clientX - startX);
+        const dy = Math.abs(e.clientY - startY);
+        if (dx < 6 && dy < 6) return;
+        if (dy >= dx) {
+          activePointerId = null;
+          dragMode = null;
+          return;
+        }
+        engageCapture(e.pointerId);
+      }
+      if (dragMode === 'active') {
+        updateFromClientX(e.clientX);
+      }
+    }
+
+    function stopDrag(e) {
+      if (activePointerId === null || (e && e.pointerId !== activePointerId)) return;
+      activePointerId = null;
+      dragMode = null;
+      stageEl.removeAttribute('data-dragging');
+    }
+
+    stageEl.addEventListener('pointerdown', onPointerDown);
+    stageEl.addEventListener('pointermove', onPointerMove);
+    stageEl.addEventListener('pointerup', stopDrag);
+    stageEl.addEventListener('pointercancel', stopDrag);
+
+    handleEl.addEventListener('keydown', (e) => {
+      const step = e.shiftKey ? 15 : 5;
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        setPos(currentPct - step);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        setPos(currentPct + step);
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        setPos(0);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        setPos(100);
+      }
+    });
+
+    setPos(initialPct);
+    return { setPos, getPos: () => currentPct };
+  }
+
+  document.querySelectorAll('[data-compare]').forEach((stage) => {
+    const handle = stage.querySelector('[data-compare-handle]');
+    createCompareController(stage, handle, 38);
+  });
+
+  /* Переключатель «Было до / Результат» под фото в карточках сетки (0 наложений на кадр) */
+  document.querySelectorAll('[data-card-mode]').forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       const card = btn.closest('[data-work-card]');
-      if (!card) return;
-      const img = card.querySelector('img[data-after-src]');
-      if (!img) return;
-      const showingBefore = btn.getAttribute('aria-pressed') === 'true';
-      if (showingBefore) {
-        img.src = img.getAttribute('data-after-src');
-        btn.setAttribute('aria-pressed', 'false');
-        btn.textContent = 'Было до';
-      } else {
-        img.src = img.getAttribute('data-before-src');
-        btn.setAttribute('aria-pressed', 'true');
-        btn.textContent = 'Результат';
-      }
+      const stage = card ? card.querySelector('[data-card-stage]') : null;
+      if (!card || !stage) return;
+      const mode = btn.getAttribute('data-card-mode') === 'before' ? 'before' : 'after';
+      stage.setAttribute('data-view', mode);
+      card.querySelectorAll('[data-card-mode]').forEach((b) => {
+        b.setAttribute('aria-pressed', b.getAttribute('data-card-mode') === mode ? 'true' : 'false');
+      });
+      const afterImg = stage.querySelector('.work-card__img--after');
+      const beforeImg = stage.querySelector('.work-card__img--before');
+      if (afterImg) afterImg.setAttribute('aria-hidden', mode === 'before' ? 'true' : 'false');
+      if (beforeImg) beforeImg.setAttribute('aria-hidden', mode === 'before' ? 'false' : 'true');
     });
   });
 
@@ -118,9 +288,9 @@
   };
 
   const sizeMeta = {
-    mini: { label: 'Мини до 5–7 см', range: [2000, 3500] },
-    medium: { label: 'Средняя 8–16 см', range: [4000, 6500] },
-    large: { label: 'Крупный проект 17+ см', range: [6500, 11000] }
+    mini: { label: `Мини до${NBSP}5\u2060–\u20607${NBSP}см`, copyLabel: 'мини до 5–7 см', range: [2000, 3500] },
+    medium: { label: `Средняя 8\u2060–\u206016${NBSP}см`, copyLabel: 'средняя 8–16 см', range: [4000, 6500] },
+    large: { label: `Крупный проект 17+${NBSP}см`, copyLabel: 'крупный проект 17+ см', range: [6500, 11000] }
   };
 
   const estimateEl = document.getElementById('builder-price');
@@ -132,7 +302,7 @@
   const copyOnlyBtn = document.getElementById('builder-copy-only');
 
   function formatNum(n) {
-    return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
   }
 
   function renderBuilder() {
@@ -145,25 +315,29 @@
     }
 
     let priceText = '';
-    let noteText = 'Бронь даты — 1 500 ₽ (входит в стоимость сеанса)';
-    let messageLines = [];
+    let noteText = `Бронь даты — 1${NBSP}500${NBSP}₽ (входит в стоимость сеанса)`;
+    let previewLines = [];
+    let copyLines = [];
 
     if (isCourse) {
-      priceText = 'Формат 1-на-1 · по запросу';
-      noteText = 'Гибкий график в студии (ТЦ «Форум», каб. 114)';
-      messageLines = [
+      priceText = `1${NBHYPHEN}на${NBHYPHEN}1 · по${NBSP}запросу`;
+      noteText = `Гибкий график в студии (ТЦ${NBSP}«Форум», каб.${NBSP}114)`;
+      copyLines = [
         intentMeta.course.greeting,
         '',
         'Подскажи, пожалуйста, темы встреч, сколько дней практики и стоимость практикума.',
         'Мой опыт сейчас: с нуля / есть база (подчеркну в чате).',
         'Удобные дни для старта: обсудим в переписке.'
       ];
+      previewLines = copyLines;
     } else {
       let [low, high] = sizeMeta[state.size].range;
       if (state.intent === 'model') {
         low = 2500;
         high = 10000;
-        noteText = 'Модельный спецтариф на портфолийные задумки · бронь 1 500 ₽';
+        noteText = state.hardZone
+          ? `Модельный спецтариф (сложную зону обсудим по фото) · бронь${NBSP}1${NBSP}500${NBSP}₽`
+          : `Модельный спецтариф на портфолийные задумки · бронь${NBSP}1${NBSP}500${NBSP}₽`;
       } else if (state.intent === 'coverup') {
         low = Math.max(3500, low + 500);
         high += 1500;
@@ -174,8 +348,8 @@
         high += 1500;
       }
       priceText = state.intent === 'model'
-        ? '2 500–10 000 ₽'
-        : `~ ${formatNum(low)}–${formatNum(high)} ₽`;
+        ? `2${NBSP}500–10${NBSP}000${NBSP}₽`
+        : `~${NBSP}${formatNum(low)}–${formatNum(high)}${NBSP}₽`;
 
       const topicLine = state.customTopic
         ? `Ориентир с сайта: «${state.customTopic}».`
@@ -185,7 +359,7 @@
         ? 'Зона: сложная (рёбра / шея / кисть) — прикреплю фото при хорошем свете.'
         : 'Зона нанесения: напишу и прикреплю фото места при дневном свете.';
 
-      messageLines = [
+      previewLines = [
         intentMeta[state.intent].greeting,
         '',
         `1. ${topicLine}`,
@@ -193,39 +367,51 @@
         `3. ${zoneLine}`,
         '4. Желаемые дни и пример идеи прикрепляю ниже.'
       ];
+      copyLines = [
+        intentMeta[state.intent].greeting,
+        '',
+        `1. ${topicLine}`,
+        `2. Примерный размер: ${sizeMeta[state.size].copyLabel}.`,
+        `3. ${zoneLine}`,
+        '4. Желаемые дни и пример идеи прикрепляю ниже.'
+      ];
     }
 
-    const fullMessage = messageLines.join('\n');
+    const previewMessage = previewLines.join('\n');
+    const copyMessage = copyLines.join('\n');
     estimateEl.textContent = priceText;
     if (estimateNoteEl) estimateNoteEl.textContent = noteText;
-    previewEl.textContent = fullMessage;
+    previewEl.textContent = previewMessage;
+    previewEl.dataset.copyText = copyMessage;
 
     if (sendTgBtn) {
-      const encoded = encodeURIComponent(fullMessage);
+      const encoded = encodeURIComponent(copyMessage);
       sendTgBtn.setAttribute('href', `https://t.me/${TG_USERNAME}?text=${encoded}`);
     }
   }
 
-  document.querySelectorAll('[data-intent]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.intent = btn.getAttribute('data-intent');
-      if (state.intent === 'course') state.customTopic = '';
-      document.querySelectorAll('[data-intent]').forEach((b) => {
-        b.setAttribute('aria-checked', b === btn ? 'true' : 'false');
-      });
-      renderBuilder();
+  const intentBtns = Array.from(document.querySelectorAll('[data-intent]'));
+  function activateIntent(btn) {
+    state.intent = btn.getAttribute('data-intent');
+    state.customTopic = '';
+    intentBtns.forEach((b) => {
+      b.setAttribute('aria-checked', b === btn ? 'true' : 'false');
     });
-  });
+    renderBuilder();
+  }
+  intentBtns.forEach((btn) => btn.addEventListener('click', () => activateIntent(btn)));
+  bindArrowNav(intentBtns, activateIntent);
 
-  document.querySelectorAll('[data-size]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.size = btn.getAttribute('data-size');
-      document.querySelectorAll('[data-size]').forEach((b) => {
-        b.setAttribute('aria-checked', b === btn ? 'true' : 'false');
-      });
-      renderBuilder();
+  const sizeBtns = Array.from(document.querySelectorAll('[data-size]'));
+  function activateSize(btn) {
+    state.size = btn.getAttribute('data-size');
+    sizeBtns.forEach((b) => {
+      b.setAttribute('aria-checked', b === btn ? 'true' : 'false');
     });
-  });
+    renderBuilder();
+  }
+  sizeBtns.forEach((btn) => btn.addEventListener('click', () => activateSize(btn)));
+  bindArrowNav(sizeBtns, activateSize);
 
   if (zoneSwitchEl) {
     zoneSwitchEl.addEventListener('click', () => {
@@ -237,26 +423,29 @@
 
   if (sendTgBtn) {
     sendTgBtn.addEventListener('click', async () => {
-      const text = previewEl ? previewEl.textContent : '';
+      const text = previewEl ? (previewEl.dataset.copyText || previewEl.textContent) : '';
       if (text) {
-        await copyTextSafe(text);
-        showToast('Текст заявки скопирован — открываю чат @Magenttall');
+        const ok = await copyTextSafe(text);
+        showToast(ok ? 'Текст заявки скопирован — открываю чат @Magenttall' : 'Открываю чат @Magenttall — текст можно скопировать выше');
       }
     });
   }
 
   if (copyOnlyBtn) {
+    const copyOnlyDefaultText = copyOnlyBtn.textContent;
+    let copyResetTimer = 0;
     copyOnlyBtn.addEventListener('click', async () => {
-      const text = previewEl ? previewEl.textContent : '';
+      const text = previewEl ? (previewEl.dataset.copyText || previewEl.textContent) : '';
       const ok = await copyTextSafe(text);
       if (ok) {
-        const orig = copyOnlyBtn.textContent;
+        if (copyResetTimer) clearTimeout(copyResetTimer);
         copyOnlyBtn.setAttribute('data-copied', 'true');
         copyOnlyBtn.textContent = 'Текст скопирован';
         showToast('Шаблон скопирован — вставьте его в Telegram или ВК');
-        setTimeout(() => {
+        copyResetTimer = setTimeout(() => {
           copyOnlyBtn.removeAttribute('data-copied');
-          copyOnlyBtn.textContent = orig;
+          copyOnlyBtn.textContent = copyOnlyDefaultText;
+          copyResetTimer = 0;
         }, 2200);
       }
     });
@@ -265,12 +454,12 @@
   function selectInBuilder(intent, topic) {
     state.intent = intent;
     state.customTopic = topic || '';
-    document.querySelectorAll('[data-intent]').forEach((b) => {
+    intentBtns.forEach((b) => {
       b.setAttribute('aria-checked', b.getAttribute('data-intent') === intent ? 'true' : 'false');
     });
     renderBuilder();
     const target = document.getElementById('zapis');
-    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (target) target.scrollIntoView({ behavior: scrollBehavior, block: 'start' });
   }
 
   document.querySelectorAll('[data-book-sketch]').forEach((btn) => {
@@ -284,134 +473,445 @@
   document.querySelectorAll('[data-book-course]').forEach((btn) => {
     btn.addEventListener('click', () => {
       selectInBuilder('course', '');
-      showToast('Выбран формат индивидуального практикума 1-на-1');
+      showToast(`Выбран формат индивидуального практикума 1${NBHYPHEN}на${NBHYPHEN}1`);
     });
   });
 
   renderBuilder();
 
-  /* --- 4. Макро-лайтбокс портфолио (листание, свайп и сравнение До/После) --- */
+  /* --- 4. Макро-лайтбокс портфолио (фиксированная геометрия, 60 FPS зум 1x–2.5x, свайп и переключатель До/После вне фото) --- */
   const lightbox = document.getElementById('work-lightbox');
+  const lbStage = document.getElementById('lightbox-stage');
+  const lbViewport = document.getElementById('lightbox-viewport');
   const lbImg = document.getElementById('lightbox-img');
+  const lbBeforeImg = document.getElementById('lightbox-before-img');
+  const lbCompareSwitch = document.getElementById('lightbox-compare-switch');
+  const lbModeBefore = document.getElementById('lightbox-mode-before');
+  const lbModeAfter = document.getElementById('lightbox-mode-after');
+  const lbZoomBtn = document.getElementById('lightbox-zoom');
   const lbTitle = document.getElementById('lightbox-title');
   const lbMeta = document.getElementById('lightbox-meta');
   const lbCounter = document.getElementById('lightbox-counter');
-  const lbBeforeBtn = document.getElementById('lightbox-before-toggle');
   const lbPrevBtn = document.getElementById('lightbox-prev');
   const lbNextBtn = document.getElementById('lightbox-next');
   const lbWantBtn = document.getElementById('lightbox-want');
   const lbCloseBtn = document.getElementById('lightbox-close');
+
   let lastTrigger = null;
   let visibleList = [];
   let activeIndex = 0;
   let activeWorkTitle = '';
+  let hasBeforeImage = false;
+  let lbViewMode = 'after';
+  let backdropPointerDown = false;
 
-  function renderLightboxItem() {
+  /* Состояние 60 FPS зума/панорамирования (опора на неподвижный #lightbox-stage, без замера трансформированного слоя) */
+  const ZOOM_MIN = 1;
+  const ZOOM_STEP = 2.2;
+  const ZOOM_MAX = 2.5;
+  let zoomScale = 1;
+  let zoomTx = 0;
+  let zoomTy = 0;
+  let cachedStageRect = null;
+  let lastTouchTapTime = 0;
+  let lastTouchTapX = 0;
+  let lastTouchTapY = 0;
+  let lastTouchZoomAt = 0;
+
+  function getActiveLightboxImg() {
+    if (lbViewMode === 'before' && lbBeforeImg && !lbBeforeImg.hidden) return lbBeforeImg;
+    return lbImg;
+  }
+
+  function refreshStageRect() {
+    if (!lbStage) return null;
+    cachedStageRect = lbStage.getBoundingClientRect();
+    return cachedStageRect;
+  }
+
+  function clampZoomTransform(scale, tx, ty, rect) {
+    const s = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, scale));
+    if (s <= 1.01) return { scale: 1, tx: 0, ty: 0 };
+    const r = rect || cachedStageRect || refreshStageRect();
+    if (!r || r.width <= 0 || r.height <= 0) return { scale: s, tx: 0, ty: 0 };
+    const activeImg = getActiveLightboxImg();
+    const natW = (activeImg && activeImg.naturalWidth) || r.width;
+    const natH = (activeImg && activeImg.naturalHeight) || r.height;
+    const fit = Math.min(r.width / natW, r.height / natH);
+    const maxTx = Math.max(0, (natW * fit * s - r.width) / 2);
+    const maxTy = Math.max(0, (natH * fit * s - r.height) / 2);
+    return {
+      scale: s,
+      tx: Math.max(-maxTx, Math.min(maxTx, tx)),
+      ty: Math.max(-maxTy, Math.min(maxTy, ty))
+    };
+  }
+
+  function applyZoomTransform(scale, tx, ty, gesturing) {
+    const clamped = clampZoomTransform(scale, tx, ty, cachedStageRect);
+    zoomScale = clamped.scale;
+    zoomTx = clamped.tx;
+    zoomTy = clamped.ty;
+    if (lbViewport) {
+      lbViewport.classList.toggle('is-gesturing', Boolean(gesturing));
+      lbViewport.style.transform = zoomScale <= 1.001
+        ? ''
+        : `translate3d(${zoomTx.toFixed(2)}px, ${zoomTy.toFixed(2)}px, 0) scale(${zoomScale.toFixed(4)})`;
+    }
+    const zoomed = zoomScale > 1.02;
+    if (lbStage) lbStage.setAttribute('data-zoomed', zoomed ? 'true' : 'false');
+    if (lbZoomBtn) {
+      lbZoomBtn.setAttribute('aria-pressed', zoomed ? 'true' : 'false');
+      lbZoomBtn.setAttribute('aria-label', zoomed ? 'Сбросить увеличение' : 'Увеличить фото');
+    }
+  }
+
+  function resetZoom(instant) {
+    if (lbStage) lbStage.removeAttribute('data-panning');
+    applyZoomTransform(1, 0, 0, Boolean(instant));
+    if (instant && lbViewport) {
+      void lbViewport.offsetWidth;
+      lbViewport.classList.remove('is-gesturing');
+    }
+  }
+
+  function zoomAt(nextScale, clientX, clientY, gesturing) {
+    const r = gesturing && cachedStageRect ? cachedStageRect : refreshStageRect();
+    if (!r || r.width <= 0 || r.height <= 0) {
+      applyZoomTransform(nextScale, 0, 0, gesturing);
+      return;
+    }
+    const clampedTarget = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, nextScale));
+    if (clampedTarget <= 1.01) {
+      applyZoomTransform(1, 0, 0, gesturing);
+      return;
+    }
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    const px = (typeof clientX === 'number' ? clientX : cx) - cx;
+    const py = (typeof clientY === 'number' ? clientY : cy) - cy;
+    const lx = (px - zoomTx) / zoomScale;
+    const ly = (py - zoomTy) / zoomScale;
+    const nextTx = px - lx * clampedTarget;
+    const nextTy = py - ly * clampedTarget;
+    applyZoomTransform(clampedTarget, nextTx, nextTy, gesturing);
+  }
+
+  function toggleZoom(clientX, clientY) {
+    if (zoomScale > 1.05) {
+      resetZoom(false);
+    } else {
+      zoomAt(ZOOM_STEP, clientX, clientY, false);
+    }
+  }
+
+  function setLightboxView(mode) {
+    const nextMode = hasBeforeImage && mode === 'before' ? 'before' : 'after';
+    if (lbViewMode !== nextMode) resetZoom(true);
+    lbViewMode = nextMode;
+    if (lbStage) lbStage.setAttribute('data-view', nextMode);
+    if (lbModeBefore) lbModeBefore.setAttribute('aria-pressed', nextMode === 'before' ? 'true' : 'false');
+    if (lbModeAfter) lbModeAfter.setAttribute('aria-pressed', nextMode === 'after' ? 'true' : 'false');
+    if (lbImg) lbImg.setAttribute('aria-hidden', nextMode === 'before' ? 'true' : 'false');
+    if (lbBeforeImg) lbBeforeImg.setAttribute('aria-hidden', nextMode === 'before' ? 'false' : 'true');
+  }
+
+  function renderLightboxItem(initialMode) {
     const card = visibleList[activeIndex];
     if (!card || !lbImg) return;
-    const img = card.querySelector('img');
+    const img = card.querySelector('img[data-after-src]') || card.querySelector('img');
     activeWorkTitle = card.getAttribute('data-title') || '';
     const afterSrc = (img && img.getAttribute('data-after-src')) || (img ? img.src : '');
     const beforeSrc = img ? img.getAttribute('data-before-src') : null;
+
+    if (lbStage) lbStage.classList.add('is-instant');
+    resetZoom(true);
 
     lbImg.src = afterSrc;
     lbImg.alt = img ? img.alt : activeWorkTitle;
     if (lbTitle) lbTitle.textContent = activeWorkTitle;
     if (lbMeta) lbMeta.textContent = card.getAttribute('data-meta') || '';
-    if (lbCounter) lbCounter.textContent = `${activeIndex + 1} / ${visibleList.length}`;
-
-    if (lbBeforeBtn) {
-      if (beforeSrc) {
-        lbBeforeBtn.hidden = false;
-        lbBeforeBtn.setAttribute('aria-pressed', 'false');
-        lbBeforeBtn.textContent = 'Было до';
-        lbBeforeBtn.dataset.afterSrc = afterSrc;
-        lbBeforeBtn.dataset.beforeSrc = beforeSrc;
-      } else {
-        lbBeforeBtn.hidden = true;
-        lbBeforeBtn.removeAttribute('data-after-src');
-        lbBeforeBtn.removeAttribute('data-before-src');
-      }
-    }
+    if (lbCounter) lbCounter.textContent = `${activeIndex + 1}${NBSP}/${NBSP}${visibleList.length}`;
 
     const showNav = visibleList.length > 1;
     if (lbPrevBtn) lbPrevBtn.hidden = !showNav;
     if (lbNextBtn) lbNextBtn.hidden = !showNav;
+
+    hasBeforeImage = Boolean(beforeSrc);
+    if (lbBeforeImg) {
+      lbBeforeImg.hidden = !hasBeforeImage;
+      lbBeforeImg.src = hasBeforeImage ? beforeSrc : EMPTY_IMG;
+      lbBeforeImg.alt = hasBeforeImage ? `Было${NBSP}до — ${activeWorkTitle}` : '';
+    }
+    if (lbCompareSwitch) {
+      const hadSwitchFocus = lbCompareSwitch.contains(document.activeElement);
+      lbCompareSwitch.hidden = !hasBeforeImage;
+      if (!hasBeforeImage && hadSwitchFocus) {
+        const fallbackFocus = (lbNextBtn && !lbNextBtn.hidden) ? lbNextBtn : lbCloseBtn;
+        if (fallbackFocus) fallbackFocus.focus();
+      }
+    }
+
+    setLightboxView(initialMode === 'before' && hasBeforeImage ? 'before' : 'after');
+
+    if (lbStage) {
+      /* Принудительный reflow фиксирует data-view при transition: none, исключая вспышку старого кадра */
+      void lbStage.offsetWidth;
+      lbStage.classList.remove('is-instant');
+    }
   }
 
   function stepLightbox(delta) {
     if (visibleList.length <= 1) return;
     activeIndex = (activeIndex + delta + visibleList.length) % visibleList.length;
-    renderLightboxItem();
+    renderLightboxItem('after');
   }
-
-  const EMPTY_IMG = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
   function closeLightbox() {
     if (!lightbox) return;
     lightbox.hidden = true;
+    hasBeforeImage = false;
+    backdropPointerDown = false;
+    cachedStageRect = null;
+    resetZoom(true);
+    if (lbStage) lbStage.classList.remove('is-instant');
     if (lbImg) lbImg.src = EMPTY_IMG;
+    if (lbBeforeImg) {
+      lbBeforeImg.hidden = true;
+      lbBeforeImg.src = EMPTY_IMG;
+      lbBeforeImg.alt = '';
+    }
+    if (lbCompareSwitch) lbCompareSwitch.hidden = true;
+    setLightboxView('after');
     document.body.style.overflow = '';
     if (lastTrigger && typeof lastTrigger.focus === 'function') {
       lastTrigger.focus();
     }
   }
 
+  function getCurrentlyVisibleCards() {
+    const expanded = !portfolioGrid || portfolioGrid.getAttribute('data-expanded') === 'true';
+    return workCards.filter((c) => !c.hidden && (expanded || !c.hasAttribute('data-extra')));
+  }
+
   document.querySelectorAll('[data-open-work]').forEach((btn) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
       const card = btn.closest('[data-work-card]');
       if (!card || !lightbox) return;
       lastTrigger = btn;
-      visibleList = workCards.filter((c) => !c.hidden);
+      visibleList = getCurrentlyVisibleCards();
       activeIndex = Math.max(0, visibleList.indexOf(card));
-      renderLightboxItem();
+      const cardStage = card.querySelector('[data-card-stage]');
+      const initialMode = cardStage && cardStage.getAttribute('data-view') === 'before' ? 'before' : 'after';
+      renderLightboxItem(initialMode);
       lightbox.hidden = false;
       document.body.style.overflow = 'hidden';
+      refreshStageRect();
       if (lbCloseBtn) lbCloseBtn.focus();
     });
   });
 
-  if (lbBeforeBtn) {
-    lbBeforeBtn.addEventListener('click', () => {
-      if (!lbImg || lbBeforeBtn.hidden) return;
-      const showingBefore = lbBeforeBtn.getAttribute('aria-pressed') === 'true';
-      if (showingBefore) {
-        lbImg.src = lbBeforeBtn.dataset.afterSrc || '';
-        lbBeforeBtn.setAttribute('aria-pressed', 'false');
-        lbBeforeBtn.textContent = 'Было до';
-      } else {
-        lbImg.src = lbBeforeBtn.dataset.beforeSrc || '';
-        lbBeforeBtn.setAttribute('aria-pressed', 'true');
-        lbBeforeBtn.textContent = 'Результат';
-      }
-    });
-  }
+  if (lbModeBefore) lbModeBefore.addEventListener('click', () => setLightboxView('before'));
+  if (lbModeAfter) lbModeAfter.addEventListener('click', () => setLightboxView('after'));
+  if (lbZoomBtn) lbZoomBtn.addEventListener('click', () => toggleZoom());
 
   if (lbPrevBtn) lbPrevBtn.addEventListener('click', () => stepLightbox(-1));
   if (lbNextBtn) lbNextBtn.addEventListener('click', () => stepLightbox(1));
   if (lbCloseBtn) lbCloseBtn.addEventListener('click', closeLightbox);
 
-  if (lightbox) {
-    lightbox.addEventListener('click', (e) => {
-      if (e.target === lightbox) closeLightbox();
+  /* Интерактивный зум/панорамирование на сцене фото (ПК мышь/колесо/dblclick + тач pinch/double-tap/pan) */
+  if (lbStage) {
+    let mousePanPointerId = null;
+    let panStartX = 0;
+    let panStartY = 0;
+    let panOriginTx = 0;
+    let panOriginTy = 0;
+
+    lbStage.addEventListener('dblclick', (e) => {
+      if (Date.now() - lastTouchZoomAt < 500) return;
+      e.preventDefault();
+      toggleZoom(e.clientX, e.clientY);
     });
 
-    let touchStartX = 0;
-    let touchStartY = 0;
-    lightbox.addEventListener('touchstart', (e) => {
-      if (!e.touches.length) return;
-      touchStartX = e.touches[0].clientX;
-      touchStartY = e.touches[0].clientY;
-    }, { passive: true });
+    lbStage.addEventListener('wheel', (e) => {
+      if (!e.ctrlKey && zoomScale <= 1.01) return;
+      e.preventDefault();
+      const factor = Math.exp(-e.deltaY * 0.004);
+      zoomAt(zoomScale * factor, e.clientX, e.clientY, true);
+      if (lbViewport) lbViewport.classList.remove('is-gesturing');
+    }, { passive: false });
 
-    lightbox.addEventListener('touchend', (e) => {
-      if (!e.changedTouches.length) return;
-      const dx = e.changedTouches[0].clientX - touchStartX;
-      const dy = e.changedTouches[0].clientY - touchStartY;
-      if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-        stepLightbox(dx < 0 ? 1 : -1);
+    lbStage.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0 || zoomScale <= 1.02) return;
+      refreshStageRect();
+      mousePanPointerId = e.pointerId;
+      panStartX = e.clientX;
+      panStartY = e.clientY;
+      panOriginTx = zoomTx;
+      panOriginTy = zoomTy;
+      lbStage.setAttribute('data-panning', 'true');
+      try {
+        lbStage.setPointerCapture(e.pointerId);
+      } catch (_) {
+        /* capture недоступен */
+      }
+    });
+
+    lbStage.addEventListener('pointermove', (e) => {
+      if (mousePanPointerId === null || e.pointerId !== mousePanPointerId) return;
+      applyZoomTransform(zoomScale, panOriginTx + (e.clientX - panStartX), panOriginTy + (e.clientY - panStartY), true);
+    });
+
+    function stopMousePan(e) {
+      if (mousePanPointerId === null || (e && e.pointerId !== mousePanPointerId)) return;
+      mousePanPointerId = null;
+      lbStage.removeAttribute('data-panning');
+      if (lbViewport) lbViewport.classList.remove('is-gesturing');
+    }
+    lbStage.addEventListener('pointerup', stopMousePan);
+    lbStage.addEventListener('pointercancel', stopMousePan);
+
+    /* Тач-жесты на сцене: pinch 2 пальцами, pan при зуме, double-tap, свайп при 1x */
+    let touchMode = 'none'; /* 'none' | 'swipe' | 'pan' | 'pinch' */
+    let swipeSuppressed = false;
+    let tStartX = 0;
+    let tStartY = 0;
+    let tMoved = false;
+    let pinchStartDist = 0;
+    let pinchStartScale = 1;
+    let pinchLastMidX = 0;
+    let pinchLastMidY = 0;
+
+    function touchDist(t1, t2) {
+      return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+    }
+
+    lbStage.addEventListener('touchstart', (e) => {
+      refreshStageRect();
+      if (e.touches.length === 2) {
+        touchMode = 'pinch';
+        swipeSuppressed = true;
+        tMoved = true;
+        pinchStartDist = Math.max(10, touchDist(e.touches[0], e.touches[1]));
+        pinchStartScale = zoomScale;
+        pinchLastMidX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+        pinchLastMidY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+        return;
+      }
+      if (e.touches.length === 1 && !swipeSuppressed) {
+        tStartX = e.touches[0].clientX;
+        tStartY = e.touches[0].clientY;
+        tMoved = false;
+        if (zoomScale > 1.02) {
+          touchMode = 'pan';
+          panOriginTx = zoomTx;
+          panOriginTy = zoomTy;
+        } else {
+          touchMode = 'swipe';
+        }
       }
     }, { passive: true });
+
+    lbStage.addEventListener('touchmove', (e) => {
+      if (touchMode === 'pinch' && e.touches.length === 2) {
+        e.preventDefault();
+        const dist = Math.max(10, touchDist(e.touches[0], e.touches[1]));
+        const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+        const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+        const targetScale = pinchStartScale * (dist / pinchStartDist);
+        const dx = midX - pinchLastMidX;
+        const dy = midY - pinchLastMidY;
+        zoomTx += dx;
+        zoomTy += dy;
+        zoomAt(targetScale, midX, midY, true);
+        pinchLastMidX = midX;
+        pinchLastMidY = midY;
+        return;
+      }
+      if (touchMode === 'pan' && e.touches.length === 1) {
+        e.preventDefault();
+        const dx = e.touches[0].clientX - tStartX;
+        const dy = e.touches[0].clientY - tStartY;
+        if (Math.hypot(dx, dy) > 5) tMoved = true;
+        applyZoomTransform(zoomScale, panOriginTx + dx, panOriginTy + dy, true);
+        return;
+      }
+      if (touchMode === 'swipe' && e.touches.length === 1) {
+        if (Math.hypot(e.touches[0].clientX - tStartX, e.touches[0].clientY - tStartY) > 10) {
+          tMoved = true;
+        }
+      }
+    }, { passive: false });
+
+    lbStage.addEventListener('touchend', (e) => {
+      if (e.touches.length === 0) {
+        if (touchMode === 'pinch' || touchMode === 'pinch-end') {
+          if (zoomScale <= 1.05) {
+            resetZoom(false);
+          } else if (lbViewport) {
+            lbViewport.classList.remove('is-gesturing');
+          }
+          touchMode = 'none';
+          swipeSuppressed = false;
+          return;
+        }
+        const changed = e.changedTouches[0];
+        if (changed && !tMoved && !swipeSuppressed) {
+          const now = Date.now();
+          const dist = Math.hypot(changed.clientX - lastTouchTapX, changed.clientY - lastTouchTapY);
+          if (now - lastTouchTapTime < 300 && dist < 28) {
+            e.preventDefault();
+            lastTouchTapTime = 0;
+            lastTouchZoomAt = now;
+            toggleZoom(changed.clientX, changed.clientY);
+            touchMode = 'none';
+            return;
+          }
+          lastTouchTapTime = now;
+          lastTouchTapX = changed.clientX;
+          lastTouchTapY = changed.clientY;
+        } else if (touchMode === 'swipe' && changed && !swipeSuppressed) {
+          const dx = changed.clientX - tStartX;
+          const dy = changed.clientY - tStartY;
+          if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            stepLightbox(dx < 0 ? 1 : -1);
+          }
+        }
+        if (lbViewport) lbViewport.classList.remove('is-gesturing');
+        touchMode = 'none';
+        swipeSuppressed = false;
+      } else if (touchMode === 'pinch' && e.touches.length === 1) {
+        if (lbViewport) lbViewport.classList.remove('is-gesturing');
+        touchMode = 'pinch-end';
+      }
+    }, { passive: false });
+
+    lbStage.addEventListener('touchcancel', () => {
+      touchMode = 'none';
+      swipeSuppressed = false;
+      if (zoomScale <= 1.05) {
+        resetZoom(false);
+      } else if (lbViewport) {
+        lbViewport.classList.remove('is-gesturing');
+      }
+    }, { passive: true });
+  }
+
+  window.addEventListener('resize', () => {
+    if (!lightbox || lightbox.hidden) return;
+    refreshStageRect();
+    if (zoomScale > 1.02) applyZoomTransform(zoomScale, zoomTx, zoomTy, true);
+  }, { passive: true });
+
+  if (lightbox) {
+    lightbox.addEventListener('pointerdown', (e) => {
+      backdropPointerDown = e.target === lightbox;
+    });
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox && backdropPointerDown) closeLightbox();
+      backdropPointerDown = false;
+    });
   }
 
   document.addEventListener('keydown', (e) => {
@@ -420,27 +920,43 @@
       closeLightbox();
       return;
     }
-    if (e.key === 'ArrowLeft') {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       e.preventDefault();
-      stepLightbox(-1);
+      stepLightbox(e.key === 'ArrowLeft' ? -1 : 1);
       return;
     }
-    if (e.key === 'ArrowRight') {
+    if (e.key === '+' || e.key === '=') {
       e.preventDefault();
-      stepLightbox(1);
+      zoomAt(zoomScale < 1.5 ? 1.75 : ZOOM_MAX, undefined, undefined, false);
+      return;
+    }
+    if (e.key === '-' || e.key === '_') {
+      e.preventDefault();
+      zoomAt(zoomScale > 2.0 ? 1.75 : ZOOM_MIN, undefined, undefined, false);
+      return;
+    }
+    if (e.key === '0') {
+      e.preventDefault();
+      resetZoom(false);
       return;
     }
     if (e.key === 'Tab') {
       const focusables = Array.from(
         lightbox.querySelectorAll('button:not([disabled]):not([hidden]), [href], [tabindex]:not([tabindex="-1"])')
-      );
+      ).filter((el) => !el.closest('[hidden]') && el.getClientRects().length > 0);
       if (!focusables.length) return;
       const first = focusables[0];
       const last = focusables[focusables.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
+      const idx = focusables.indexOf(document.activeElement);
+      if (idx === -1) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+        return;
+      }
+      if (e.shiftKey && idx === 0) {
         e.preventDefault();
         last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
+      } else if (!e.shiftKey && idx === focusables.length - 1) {
         e.preventDefault();
         first.focus();
       }
@@ -456,7 +972,7 @@
     });
   }
 
-  /* --- 5. Карусель блоков практикума с индикатором прогресса (Эффект Зейгарник) --- */
+  /* --- 5. Карусель блоков практикума с индикатором прогресса и границами --- */
   const courseTrack = document.getElementById('course-track');
   const courseCounter = document.getElementById('course-counter');
   const prevMod = document.getElementById('course-prev');
@@ -465,38 +981,77 @@
   if (courseTrack) {
     const cards = Array.from(courseTrack.querySelectorAll('.module-card'));
     const updateCourseProgress = () => {
-      if (!cards.length || !courseCounter) return;
-      const stepWidth = cards[0].offsetWidth + 16;
-      const idx = Math.min(cards.length, Math.max(1, Math.round(courseTrack.scrollLeft / stepWidth) + 1));
-      courseCounter.textContent = `Блок ${idx} из ${cards.length}`;
+      if (!cards.length) return;
+      const stepWidth = Math.max(1, cards[0].offsetWidth + 16);
+      const maxScroll = Math.max(0, courseTrack.scrollWidth - courseTrack.clientWidth);
+      const visibleCols = Math.max(1, Math.min(cards.length, Math.round((courseTrack.clientWidth + 16) / stepWidth)));
+      const startIdx = Math.min(
+        cards.length - visibleCols + 1,
+        Math.max(1, Math.round(courseTrack.scrollLeft / stepWidth) + 1)
+      );
+      const endIdx = Math.min(cards.length, startIdx + visibleCols - 1);
+      if (courseCounter) {
+        courseCounter.textContent = visibleCols > 1
+          ? `Блоки${NBSP}${startIdx}–${endIdx}${NBSP}из${NBSP}${cards.length}`
+          : `Блок${NBSP}${startIdx}${NBSP}из${NBSP}${cards.length}`;
+      }
+      if (prevMod) prevMod.disabled = courseTrack.scrollLeft <= 4;
+      if (nextMod) nextMod.disabled = courseTrack.scrollLeft >= maxScroll - 4;
     };
     courseTrack.addEventListener('scroll', updateCourseProgress, { passive: true });
+    window.addEventListener('resize', updateCourseProgress, { passive: true });
     if (prevMod) {
       prevMod.addEventListener('click', () => {
-        courseTrack.scrollBy({ left: -(cards[0].offsetWidth + 16), behavior: 'smooth' });
+        courseTrack.scrollBy({ left: -(cards[0].offsetWidth + 16), behavior: scrollBehavior });
       });
     }
     if (nextMod) {
       nextMod.addEventListener('click', () => {
-        courseTrack.scrollBy({ left: cards[0].offsetWidth + 16, behavior: 'smooth' });
+        courseTrack.scrollBy({ left: cards[0].offsetWidth + 16, behavior: scrollBehavior });
       });
     }
+    updateCourseProgress();
   }
 
-  /* --- 6. Переключатель 2 протоколов заживления --- */
+  /* --- 6. Переключатель 2 протоколов заживления (с клавиатурными стрелками WAI-ARIA) --- */
   const healTabs = Array.from(document.querySelectorAll('[data-heal-tab]'));
   const healPanels = Array.from(document.querySelectorAll('[data-heal-panel]'));
-  healTabs.forEach((tab) => {
-    tab.addEventListener('click', () => {
-      const key = tab.getAttribute('data-heal-tab');
-      healTabs.forEach((t) => t.setAttribute('aria-selected', t === tab ? 'true' : 'false'));
-      healPanels.forEach((p) => {
-        p.hidden = p.getAttribute('data-heal-panel') !== key;
-      });
+  function activateHealTab(tab) {
+    const key = tab.getAttribute('data-heal-tab');
+    healTabs.forEach((t) => t.setAttribute('aria-selected', t === tab ? 'true' : 'false'));
+    healPanels.forEach((p) => {
+      p.hidden = p.getAttribute('data-heal-panel') !== key;
     });
-  });
+  }
+  healTabs.forEach((tab) => tab.addEventListener('click', () => activateHealTab(tab)));
+  bindArrowNav(healTabs, activateHealTab);
 
-  /* --- 7. Навигация и плавный бегунок мобильного дока (DESIGN_SYSTEM.md 12.12.2026) --- */
+  /* --- 7. Сдержанное 60 FPS проявление секций (fade + rise 8px, 0 % CPU в покое) --- */
+  const revealEls = Array.from(document.querySelectorAll('[data-reveal]'));
+  if (revealEls.length && !prefersReducedMotion && 'IntersectionObserver' in window) {
+    document.documentElement.classList.add('js-reveal');
+    const revealIo = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.setAttribute('data-reveal', 'visible');
+            revealIo.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.04, rootMargin: '0px 0px -24px 0px' }
+    );
+    revealEls.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.96) {
+        el.setAttribute('data-reveal', 'visible');
+      } else {
+        revealIo.observe(el);
+      }
+    });
+  }
+
+  /* --- 8. Навигация и плавный бегунок мобильного дока (transform + opacity only) --- */
   const dockEl = document.querySelector('.mobile-dock');
   const dockPill = document.getElementById('mobile-dock-pill');
   const dockLinks = Array.from(document.querySelectorAll('.mobile-dock [data-dock-target]'));
@@ -520,12 +1075,10 @@
       return;
     }
     const left = activeDockLink.offsetLeft;
-    const width = activeDockLink.offsetWidth;
-    if (width <= 0) {
+    if (activeDockLink.offsetWidth <= 0) {
       dockPill.style.opacity = '0';
       return;
     }
-    dockPill.style.width = `${width}px`;
     dockPill.style.transform = `translate3d(${left}px, 0, 0)`;
     dockPill.style.opacity = '1';
   }
@@ -589,6 +1142,12 @@
       const el = document.getElementById(id);
       if (el) io.observe(el);
     });
+
+    window.addEventListener('scroll', () => {
+      if (window.scrollY < 140) {
+        setActiveSection(null);
+      }
+    }, { passive: true });
 
     window.addEventListener('resize', () => {
       const current = dockLinks.find((l) => l.getAttribute('data-active') === 'true') || null;
