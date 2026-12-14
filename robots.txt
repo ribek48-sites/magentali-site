@@ -4,4 +4,5 @@ Disallow: /
 Disallow: /*_before.webp
 Disallow: /idei-dlya-nasti/
 Disallow: /steklo-dlya-nasti/
+Disallow: /v2-dlya-nasti/
 Disallow: /assets/showroom/
