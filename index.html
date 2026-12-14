@@ -33,7 +33,7 @@
   <link rel="preload" href="./assets/fonts/nunito-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/comfortaa-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/media/master-nastya-portrait.webp" as="image" type="image/webp" fetchpriority="high">
-  <link rel="stylesheet" href="./assets/styles.css?v=9f8ce34d">
+  <link rel="stylesheet" href="./assets/styles.css?v=ed5c3d76">
 
   <script type="application/ld+json">
 {
@@ -59,7 +59,7 @@
       "description": "Приватная тату-студия и индивидуальное обучение по художественной татуировке в Липецке. Нежная графика, випшейдинг, цветные проекты, авторские эскизы (1 эскиз = 1 человек) и перекрытия.",
       "priceRange": "от 2000 ₽",
       "currenciesAccepted": "RUB",
-      "dateModified": "2026-12-13",
+      "dateModified": "2026-12-14",
       "openingHoursSpecification": [
         {
           "@type": "OpeningHoursSpecification",
@@ -246,7 +246,7 @@
             <div class="hero-copy hero-glass-card">
               <span class="eyebrow eyebrow--blush"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2c.8 5.2 4.6 9 9.8 9.8-5.2.8-9 4.6-9.8 9.8-.8-5.2-4.6-9-9.8-9.8 5.2-.8 9-4.6 9.8-9.8Z"/></svg> Настя | Magentali · Тату-мастер в Липецке</span>
               <h1 class="hero-title">
-                Привет, я Настя — рисую <em>нежные тату</em> и авторские эскизы
+                Привет, я Настя — делаю <em>крутые татки</em> и авторские эскизы
               </h1>
               <p class="hero-subtitle">
                 За плечами 5 лет художественной школы и диплом ЛКИС (фотограф, видеограф, дизайнер и маркетолог). В своей уютной студии в ТЦ «Форум» делаю тонкую графику, воздушный випшейдинг, цветные проекты и бережные перекрытия — спокойно, стерильно и без посторонних.
@@ -267,14 +267,8 @@
               </div>
             </div>
 
-            <figure class="hero-visual">
-              <div class="hero-visual__media">
-                <div class="bento-notch-top">
-                  <svg class="scoop scoop--left" viewBox="0 0 20 20" aria-hidden="true"><path d="M0 0 H20 V20 A20 20 0 0 0 0 0 Z"/></svg>
-                  <span class="bento-notch-top__pill"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.8-3 8.2-7 9.8-4-1.6-7-5-7-9.8V6l7-3Z"/><path d="M9 12l2 2 4-4"/></svg><span>Стерильно · мед. плёнка</span></span>
-                  <svg class="scoop scoop--bottom" viewBox="0 0 20 20" aria-hidden="true"><path d="M0 0 H20 V20 A20 20 0 0 0 0 0 Z"/></svg>
-                </div>
-
+            <figure class="hero-visual" data-scoop-hero>
+              <div class="hero-visual__media" data-scoop-media>
                 <img
                   src="./assets/media/master-nastya-portrait.webp"
                   alt="Настя | Magentali — тату-мастер и художник приватной студии в Липецке"
@@ -285,8 +279,11 @@
                 >
               </div>
 
-              <figcaption class="bento-notch-bottom">
-                <svg class="scoop scoop--top" viewBox="0 0 20 20" aria-hidden="true"><path d="M0 0 V20 H20 A20 20 0 0 1 0 0 Z"/></svg>
+              <div class="bento-notch-top" data-scoop-top>
+                <a class="bento-notch-top__pill" href="https://t.me/Magenttall" target="_blank" rel="noopener noreferrer" aria-label="Написать Насте в Telegram @Magenttall"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4 18-7Z"/></svg><span>@Magenttall</span></a>
+              </div>
+
+              <figcaption class="bento-notch-bottom" data-scoop-bottom>
                 <a class="bento-notch-bottom__card bento-notch-bottom__link" href="https://yandex.ru/maps/?text=%D0%9B%D0%B8%D0%BF%D0%B5%D1%86%D0%BA%2C%20%D0%BF%D1%80%D0%BE%D1%81%D0%BF%D0%B5%D0%BA%D1%82%20%D0%9F%D0%BE%D0%B1%D0%B5%D0%B4%D1%8B%2C%20124" target="_blank" rel="noopener noreferrer" aria-label="Открыть адрес ТЦ «Форум» (пр-т Победы, 124) в Яндекс Картах">
                   <span class="bento-notch-bottom__star" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.3-6-11a6 6 0 1 1 12 0c0 5.7-6 11-6 11Z"/><circle cx="12" cy="10" r="2.3"/></svg></span>
                   <div>
@@ -294,7 +291,6 @@
                     <div class="bento-notch-bottom__title">Настя | Magentali · ТЦ «Форум», каб. 114</div>
                   </div>
                 </a>
-                <svg class="scoop scoop--right" viewBox="0 0 20 20" aria-hidden="true"><path d="M0 0 V20 H20 A20 20 0 0 1 0 0 Z"/></svg>
               </figcaption>
             </figure>
           </div>
@@ -454,8 +450,8 @@
             </div>
 
             <div class="about-glass-copy">
-              <span class="eyebrow eyebrow--glass"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2c.8 5.2 4.6 9 9.8 9.8-5.2.8-9 4.6-9.8 9.8-.8-5.2-4.6-9-9.8-9.8 5.2-.8 9-4.6 9.8-9.8Z"/></svg> Приватный кабинет · ТЦ «Форум»</span>
-              <h2 class="section-title section-title--light" id="studio-heading">
+              <span class="eyebrow eyebrow--blush"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2c.8 5.2 4.6 9 9.8 9.8-5.2.8-9 4.6-9.8 9.8-.8-5.2-4.6-9-9.8-9.8 5.2-.8 9-4.6 9.8-9.8Z"/></svg> Приватный кабинет · ТЦ «Форум»</span>
+              <h2 class="section-title" id="studio-heading">
                 Уютная студия, где спокойно даже на первой тату
               </h2>
               <div class="about-rule" aria-hidden="true"></div>
@@ -493,7 +489,7 @@
 
               <div class="about-glass-actions">
                 <a class="btn btn--rose" href="#zapis">Записаться в кабинет</a>
-                <a class="btn btn--glass" href="#price">Смотреть цены</a>
+                <a class="btn btn--secondary btn--glass-soft" href="#price">Смотреть цены</a>
               </div>
             </div>
           </div>
@@ -876,7 +872,7 @@
   <footer class="site-footer">
     <div class="container site-footer__inner">
       <div>© <span class="nowrap">2025–2026</span> <strong>Настя | Magentali</strong> · г. Липецк, ТЦ «Форум», каб. 114 · самозанятая · по записи (с 16 лет по письменному разрешению родителей)</div>
-      <div>Обновлено: <time datetime="2026-12-13">13.12.2026</time> · Не является публичной офертой (ст. 437 ГК РФ) · <a class="inline-link" href="./obuchenie-tatu/">Индивидуальное обучение <span class="nowrap">1-на-1</span></a></div>
+      <div>Обновлено: <time datetime="2026-12-14">14.12.2026</time> · Не является публичной офертой (ст. 437 ГК РФ) · <a class="inline-link" href="./obuchenie-tatu/">Индивидуальное обучение <span class="nowrap">1-на-1</span></a></div>
     </div>
   </footer>
 
@@ -914,6 +910,6 @@
   </div>
 
   <div class="toast" id="status-toast" role="status" aria-live="polite" hidden></div>
-  <script src="./assets/app.js?v=cf046e4c" defer></script>
+  <script src="./assets/app.js?v=1eff652a" defer></script>
 </body>
 </html>

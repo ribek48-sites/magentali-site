@@ -1159,4 +1159,132 @@
       }
     }, { passive: true });
   }
+
+  /* --- 9. Прозрачные вогнутые вырезы фото Hero (обтекание верхней и нижней плашек поверх клетки) --- */
+  function buildHeroScoopPath(W, H, R, topRect, botRect) {
+    const f = (n) => Number(n.toFixed(1));
+    const calcRadius = (rect, hFactor) => {
+      if (!rect || rect.width <= 24 || rect.height <= 24) return 0;
+      const maxX = W - rect.width - R - 2;
+      const maxY = H - rect.height - R - 2;
+      if (maxX < 8 || maxY < 8) return 0;
+      return Math.min(20, rect.height * hFactor, rect.width * 0.45, maxX, maxY);
+    };
+
+    const rTopCand = calcRadius(topRect, 0.36);
+    const rBotCand = calcRadius(botRect, 0.28);
+    const hasTop = rTopCand >= 8;
+    const hasBot = rBotCand >= 8;
+    const verticalSafe = !hasTop || !hasBot || (topRect.height + botRect.height < H - 20);
+    const useTop = hasTop && verticalSafe;
+    const useBot = hasBot && verticalSafe;
+    const rTop = useTop ? rTopCand : 0;
+    const rBot = useBot ? rBotCand : 0;
+
+    const parts = [`M ${f(R)} 0`];
+
+    if (useTop) {
+      const tw = topRect.width;
+      const th = topRect.height;
+      parts.push(
+        `L ${f(W - tw - rTop)} 0`,
+        `A ${f(rTop)} ${f(rTop)} 0 0 1 ${f(W - tw)} ${f(rTop)}`,
+        `L ${f(W - tw)} ${f(th - rTop)}`,
+        `A ${f(rTop)} ${f(rTop)} 0 0 0 ${f(W - tw + rTop)} ${f(th)}`,
+        `L ${f(W - rTop)} ${f(th)}`,
+        `A ${f(rTop)} ${f(rTop)} 0 0 1 ${f(W)} ${f(th + rTop)}`
+      );
+    } else {
+      parts.push(`L ${f(W - R)} 0`, `A ${f(R)} ${f(R)} 0 0 1 ${f(W)} ${f(R)}`);
+    }
+
+    parts.push(`L ${f(W)} ${f(H - R)}`, `A ${f(R)} ${f(R)} 0 0 1 ${f(W - R)} ${f(H)}`);
+
+    if (useBot) {
+      const bw = botRect.width;
+      const bh = botRect.height;
+      parts.push(
+        `L ${f(bw + rBot)} ${f(H)}`,
+        `A ${f(rBot)} ${f(rBot)} 0 0 1 ${f(bw)} ${f(H - rBot)}`,
+        `L ${f(bw)} ${f(H - bh + rBot)}`,
+        `A ${f(rBot)} ${f(rBot)} 0 0 0 ${f(bw - rBot)} ${f(H - bh)}`,
+        `L ${f(rBot)} ${f(H - bh)}`,
+        `A ${f(rBot)} ${f(rBot)} 0 0 1 0 ${f(H - bh - rBot)}`
+      );
+    } else {
+      parts.push(`L ${f(R)} ${f(H)}`, `A ${f(R)} ${f(R)} 0 0 1 0 ${f(H - R)}`);
+    }
+
+    parts.push(`L 0 ${f(R)}`, `A ${f(R)} ${f(R)} 0 0 1 ${f(R)} 0`, 'Z');
+    return { clipPath: `path("${parts.join(' ')}")`, useTop, useBot };
+  }
+
+  const scoopHeroes = Array.from(document.querySelectorAll('[data-scoop-hero]'));
+  if (scoopHeroes.length) {
+    const updateHeroScoops = () => {
+      scoopHeroes.forEach((hero) => {
+        const media = hero.querySelector('[data-scoop-media]');
+        if (!media) return;
+        const mRect = media.getBoundingClientRect();
+        if (mRect.width < 120 || mRect.height < 120) {
+          hero.classList.remove('is-scooped', 'is-scooped-top', 'is-scooped-bottom');
+          media.style.clipPath = '';
+          media.style.webkitClipPath = '';
+          return;
+        }
+        hero.classList.add('is-scooped-top', 'is-scooped-bottom');
+        const topEl = hero.querySelector('[data-scoop-top]');
+        const botEl = hero.querySelector('[data-scoop-bottom]');
+        const topRect = topEl ? topEl.getBoundingClientRect() : null;
+        const botRect = botEl ? botEl.getBoundingClientRect() : null;
+        const R = Math.min(24, mRect.width * 0.12, mRect.height * 0.12);
+        const res = buildHeroScoopPath(mRect.width, mRect.height, R, topRect, botRect);
+        hero.classList.toggle('is-scooped-top', res.useTop);
+        hero.classList.toggle('is-scooped-bottom', res.useBot);
+        hero.classList.toggle('is-scooped', res.useTop || res.useBot);
+        media.style.clipPath = res.clipPath;
+        media.style.webkitClipPath = res.clipPath;
+      });
+    };
+
+    updateHeroScoops();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(updateHeroScoops);
+    }
+    if ('ResizeObserver' in window) {
+      const ro = new ResizeObserver(updateHeroScoops);
+      scoopHeroes.forEach((hero) => {
+        ro.observe(hero);
+        const topEl = hero.querySelector('[data-scoop-top]');
+        const botEl = hero.querySelector('[data-scoop-bottom]');
+        if (topEl) ro.observe(topEl);
+        if (botEl) ro.observe(botEl);
+      });
+    } else {
+      window.addEventListener('resize', updateHeroScoops, { passive: true });
+    }
+    window.addEventListener('load', updateHeroScoops, { once: true });
+  }
+
+  /* --- 10. Живой мягкий блик на хрустальной линзе при движении мыши (0 % CPU в покое) --- */
+  const hasFinePointer = Boolean(window.matchMedia && window.matchMedia('(pointer: fine)').matches);
+  const heroWrap = document.querySelector('.hero-wrap');
+  if (heroWrap && hasFinePointer && !prefersReducedMotion) {
+    let lightRaf = 0;
+    let nextPx = 24;
+    let nextPy = 12;
+    heroWrap.addEventListener('pointermove', (ev) => {
+      const rect = heroWrap.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      nextPx = Math.max(6, Math.min(94, Math.round(((ev.clientX - rect.left) / rect.width) * 100)));
+      nextPy = Math.max(6, Math.min(94, Math.round(((ev.clientY - rect.top) / rect.height) * 100)));
+      if (!lightRaf) {
+        lightRaf = window.requestAnimationFrame(() => {
+          document.documentElement.style.setProperty('--light-x', `${nextPx}%`);
+          document.documentElement.style.setProperty('--light-y', `${nextPy}%`);
+          lightRaf = 0;
+        });
+      }
+    }, { passive: true });
+  }
 })();
