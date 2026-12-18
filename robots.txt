@@ -1,8 +1,65 @@
-# Режим закрытого согласования с мастером (индексация временно отключена)
 User-agent: *
-Disallow: /
+Allow: /
 Disallow: /*_before.webp
 Disallow: /idei-dlya-nasti/
 Disallow: /steklo-dlya-nasti/
-Disallow: /v2-dlya-nasti/
 Disallow: /assets/showroom/
+
+User-agent: Yandex
+Allow: /
+Disallow: /*_before.webp
+Disallow: /idei-dlya-nasti/
+Disallow: /steklo-dlya-nasti/
+Disallow: /assets/showroom/
+
+User-agent: Googlebot
+Allow: /
+Disallow: /*_before.webp
+Disallow: /idei-dlya-nasti/
+Disallow: /steklo-dlya-nasti/
+Disallow: /assets/showroom/
+
+User-agent: GPTBot
+Allow: /
+Disallow: /*_before.webp
+Disallow: /idei-dlya-nasti/
+Disallow: /steklo-dlya-nasti/
+Disallow: /assets/showroom/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /*_before.webp
+Disallow: /idei-dlya-nasti/
+Disallow: /steklo-dlya-nasti/
+Disallow: /assets/showroom/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /*_before.webp
+Disallow: /idei-dlya-nasti/
+Disallow: /steklo-dlya-nasti/
+Disallow: /assets/showroom/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /*_before.webp
+Disallow: /idei-dlya-nasti/
+Disallow: /steklo-dlya-nasti/
+Disallow: /assets/showroom/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /*_before.webp
+Disallow: /idei-dlya-nasti/
+Disallow: /steklo-dlya-nasti/
+Disallow: /assets/showroom/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /*_before.webp
+Disallow: /idei-dlya-nasti/
+Disallow: /steklo-dlya-nasti/
+Disallow: /assets/showroom/
+
+Host: magentali.ru
+Sitemap: https://magentali.ru/sitemap.xml
