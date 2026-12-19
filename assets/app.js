@@ -340,10 +340,21 @@
     }
   };
 
+  const builderRoot = document.getElementById('zapis');
+  const minPrice = Number(builderRoot?.dataset.minPrice) || 2000;
+  const prepaymentRub = Number(builderRoot?.dataset.prepayment) || 1500;
+  const coursePriceRub = Number(builderRoot?.dataset.coursePrice) || 45000;
+  const courseDuration = builderRoot?.dataset.courseDuration || '7–15 дней';
+  const courseEquipment = builderRoot?.dataset.courseEquipment || 'Машинка и расходники выдаются';
+  const modelRangeRaw = builderRoot?.dataset.modelRange || '2 500–10 000';
+  const hardSurchargeRaw = builderRoot?.dataset.hardZoneSurcharge || '500–1 500';
+  const hardParts = hardSurchargeRaw.split(/[–-]/).map((s) => Number(s.replace(/\s+/g, '')));
+  const hardLow = Number.isFinite(hardParts[0]) && hardParts[0] > 0 ? hardParts[0] : 500;
+  const hardHigh = Number.isFinite(hardParts[1]) && hardParts[1] >= hardLow ? hardParts[1] : 1500;
   const sizeMeta = {
-    mini: { label: `Мини до${NBSP}5\u2060–\u20607${NBSP}см`, copyLabel: 'мини до 5–7 см', range: [2000, 3500] },
-    medium: { label: `Средняя 8\u2060–\u206016${NBSP}см`, copyLabel: 'средняя 8–16 см', range: [4000, 6500] },
-    large: { label: `Крупный проект 17+${NBSP}см`, copyLabel: 'крупный проект 17+ см', range: [6500, 11000] }
+    mini: { label: `Мини до${NBSP}5\u2060–\u20607${NBSP}см`, copyLabel: 'мини до 5–7 см', range: [minPrice, Math.round(minPrice * 1.75)] },
+    medium: { label: `Средняя 8\u2060–\u206016${NBSP}см`, copyLabel: 'средняя 8–16 см', range: [minPrice * 2, Math.round(minPrice * 3.25)] },
+    large: { label: `Крупный проект 17+${NBSP}см`, copyLabel: 'крупный проект 17+ см', range: [Math.round(minPrice * 3.25), Math.round(minPrice * 5.5)] }
   };
 
   const estimateEl = document.getElementById('builder-price');
@@ -368,17 +379,23 @@
     }
 
     let priceText = '';
-    let noteText = `Бронь даты — 1${NBSP}500${NBSP}₽ (входит в стоимость сеанса)`;
+    const prepaymentFmt = formatNum(prepaymentRub);
+    const coursePriceFmt = formatNum(coursePriceRub);
+    const coursePricePlain = coursePriceRub.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    const courseDurationNbsp = courseDuration.replace(/ /g, NBSP);
+    const modelRangeNbsp = modelRangeRaw.replace(/ /g, NBSP);
+    let noteText = `Бронь даты — ${prepaymentFmt}${NBSP}₽ (входит в стоимость сеанса)`;
     let previewLines = [];
     let copyLines = [];
 
     if (isCourse) {
-      priceText = `45${NBSP}000${NBSP}₽`;
-      noteText = `Базовый курс с нуля · 7–15${NBSP}дней · машинка, расходники и сертификат входят`;
+      const equipLow = courseEquipment.charAt(0).toLowerCase() + courseEquipment.slice(1);
+      priceText = `${coursePriceFmt}${NBSP}₽`;
+      noteText = `Базовый курс с нуля · ${courseDurationNbsp} · ${equipLow.replace(/ /g, NBSP)} · сертификат`;
       copyLines = [
         intentMeta.course.greeting,
         '',
-        'Интересует базовый курс с нуля (7–15 дней, 45 000 ₽, с выдачей машинки, расходников и сертификата).',
+        `Интересует базовый курс с нуля (${courseDuration}, ${coursePricePlain} ₽, ${equipLow}, сертификат).`,
         'Подскажи, пожалуйста, ближайшие свободные даты для старта.',
         'Удобный график встреч: обсудим в переписке.'
       ];
@@ -386,22 +403,20 @@
     } else {
       let [low, high] = sizeMeta[state.size].range;
       if (state.intent === 'model') {
-        low = 2500;
-        high = 10000;
         noteText = state.hardZone
-          ? `Модельный спецтариф (сложную зону обсудим по фото) · бронь${NBSP}1${NBSP}500${NBSP}₽`
-          : `Модельный спецтариф на портфолийные задумки · бронь${NBSP}1${NBSP}500${NBSP}₽`;
+          ? `Модельный спецтариф (сложную зону обсудим по фото) · бронь${NBSP}${prepaymentFmt}${NBSP}₽`
+          : `Модельный спецтариф на портфолийные задумки · бронь${NBSP}${prepaymentFmt}${NBSP}₽`;
       } else if (state.intent === 'coverup') {
-        low = Math.max(3500, low + 500);
-        high += 1500;
+        low = Math.max(Math.round(minPrice * 1.75), low + hardLow);
+        high += hardHigh;
         noteText = 'Точная цена после оценки фото старой тату при дневном свете';
       }
       if (state.hardZone && state.intent !== 'model') {
-        low += 500;
-        high += 1500;
+        low += hardLow;
+        high += hardHigh;
       }
       priceText = state.intent === 'model'
-        ? `2${NBSP}500–10${NBSP}000${NBSP}₽`
+        ? `${modelRangeNbsp}${NBSP}₽`
         : `~${NBSP}${formatNum(low)}–${formatNum(high)}${NBSP}₽`;
 
       const topicLine = state.customTopic
