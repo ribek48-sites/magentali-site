@@ -809,6 +809,110 @@ svg {
   scroll-margin-top: 84px;
 }
 
+/* Управляемая плашка «Акция / Свободные окна» над Bento-обложкой (вкл/выкл через бота) */
+.promo-banner {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 12px 16px;
+  border-radius: var(--r-card);
+  background: var(--lens-bg);
+  backdrop-filter: var(--lens-blur);
+  -webkit-backdrop-filter: var(--lens-blur);
+  border: 1.5px solid var(--lens-border);
+  box-shadow: var(--lens-shadow-sm);
+}
+
+.promo-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--lens-sheen);
+}
+
+.promo-banner::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: calc(var(--r-card) - 3px);
+  border: 1px solid rgba(255, 255, 255, 0.64);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.promo-banner__main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+}
+
+.promo-banner__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  background: var(--surface-blush);
+  border: 1px solid var(--line-rose);
+  color: var(--accent-ink);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.promo-banner__badge svg {
+  width: 14px;
+  height: 14px;
+  color: var(--accent-ink);
+  flex-shrink: 0;
+}
+
+.promo-banner__text {
+  font-size: 0.9rem;
+  line-height: 1.45;
+  font-weight: 600;
+  color: var(--ink-primary);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.promo-banner__cta {
+  width: 100%;
+  flex-shrink: 0;
+}
+
+@media (min-width: 720px) {
+  .promo-banner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 18px;
+  }
+
+  .promo-banner__main {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    width: auto;
+  }
+
+  .promo-banner__cta {
+    width: auto;
+  }
+}
+
 .bento-frame {
   background: linear-gradient(
     135deg,
@@ -1979,6 +2083,45 @@ a.bento-notch-top__pill:active {
   flex: 1;
 }
 
+.sketch-card__badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.sketch-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--r-tag);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.sketch-status--available {
+  background: rgba(33, 110, 57, 0.12);
+  color: #1A5A2E;
+  border: 1px solid rgba(33, 110, 57, 0.28);
+}
+
+.sketch-status--booked {
+  background: rgba(36, 23, 29, 0.08);
+  color: var(--ink-secondary);
+  border: 1px solid var(--line-strong);
+}
+
+.sketch-card--booked .sketch-card__img img {
+  opacity: 0.78;
+  filter: saturate(0.84);
+}
+
+.sketch-card__btn--booked {
+  color: var(--ink-secondary);
+}
+
 .sketch-card__rule {
   display: inline-flex;
   align-items: center;
@@ -2985,6 +3128,134 @@ a.bento-notch-top__pill:active {
   border-color: var(--accent-rose);
 }
 
+/* Обезличенные отзывы клиентов (152-ФЗ — только имя, без фамилии и телефона) */
+.reviews-block {
+  margin-bottom: 24px;
+}
+
+.reviews-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+@media (min-width: 720px) {
+  .reviews-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1080px) {
+  .reviews-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.review-card {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--lens-bg);
+  backdrop-filter: var(--lens-blur);
+  -webkit-backdrop-filter: var(--lens-blur);
+  border: 1.5px solid var(--lens-border);
+  box-shadow: var(--lens-shadow);
+  border-radius: var(--r-card);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.review-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--lens-sheen);
+}
+
+.review-card::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: calc(var(--r-card) - 4px);
+  border: 1px solid rgba(255, 255, 255, 0.64);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.review-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.review-card__person {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.review-card__author {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.25;
+  color: var(--ink-primary);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.review-card__meta {
+  font-size: 0.78125rem;
+  color: var(--ink-muted);
+}
+
+.review-card__rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  background: var(--surface-blush);
+  border: 1px solid var(--line-rose);
+  font-size: 0.78125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-ink);
+}
+
+.review-card__stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--accent-ink);
+}
+
+.review-star--empty {
+  opacity: 0.35;
+}
+
+.review-card__service {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--accent-ink);
+  margin: 0;
+}
+
+.review-card__text {
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
 .story-card {
   position: relative;
   overflow: hidden;
@@ -3840,10 +4111,12 @@ a.bento-notch-top__pill:active {
 /* Полный fallback для prefers-reduced-transparency — строго после всех стеклянных компонентов */
 @media (prefers-reduced-transparency: reduce) {
   .bento-frame,
+  .promo-banner,
   .glass-surface,
   .hero-glass-card,
   .sticky-nav,
   .sketch-card,
+  .review-card,
   .story-card,
   .faq-item,
   .course-highlight,
@@ -3887,11 +4160,15 @@ a.bento-notch-top__pill:active {
 
   .glass-surface::before,
   .glass-surface::after,
+  .promo-banner::before,
+  .promo-banner::after,
   .hero-glass-card::before,
   .hero-glass-card::after,
   .sticky-nav::before,
   .sketch-card::before,
   .sketch-card::after,
+  .review-card::before,
+  .review-card::after,
   .story-card::before,
   .story-card::after,
   .faq-item::before,

@@ -538,6 +538,14 @@
     });
   });
 
+  document.querySelectorAll('[data-book-similar]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const name = btn.getAttribute('data-book-similar');
+      selectInBuilder('idea', `Хочу индивидуальный эскиз в духе: ${name}`);
+      showToast(`Идея в духе «${name}» добавлена в заявку`);
+    });
+  });
+
   document.querySelectorAll('[data-book-course]').forEach((btn) => {
     btn.addEventListener('click', () => {
       selectInBuilder('course', '');
